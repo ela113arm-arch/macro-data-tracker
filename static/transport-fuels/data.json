@@ -4,7 +4,7 @@
     "measure": "Product supplied (implied-demand proxy)",
     "source": "U.S. Energy Information Administration (EIA)",
     "source_url": "https://www.eia.gov/dnav/pet/xls/PET_CONS_PSUP_DC_NUS_MBBLPD_M.xls",
-    "vintage": "EIA Product Supplied workbook retrieved 2026-11-28; data through 2026-08.",
+    "vintage": "EIA Product Supplied workbook retrieved 2026-12-01; data through 2026-09.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "reported daily rate ÷ 1,000.",
     "caveat": "Product supplied measures primary-supply-chain disappearance, not direct retail purchases.",
@@ -628,6 +628,16 @@
         "jet_fuel_yoy_mbd": -0.02300000000000013,
         "diesel_yoy_mbd": -0.029999999999999805,
         "net_yoy_mbd": -0.3129999999999997
+      },
+      {
+        "date": "2026-09-01",
+        "gasoline_mbd": 8.9,
+        "jet_fuel_mbd": 1.71,
+        "diesel_mbd": 3.82,
+        "gasoline_yoy_mbd": -0.1120000000000001,
+        "jet_fuel_yoy_mbd": 0.02200000000000002,
+        "diesel_yoy_mbd": -0.13200000000000012,
+        "net_yoy_mbd": -0.2220000000000002
       }
     ]
   },
@@ -636,7 +646,7 @@
     "measure": "Domestic petroleum-product consumption / market demand",
     "source": "Petroleum Planning & Analysis Cell (PPAC), Government of India",
     "source_url": "https://ppac.gov.in/consumption/products-wise",
-    "vintage": "PPAC domestic consumption retrieved 2026-11-28; source modified 02-11-2023, 06-11-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-10.",
+    "vintage": "PPAC domestic consumption retrieved 2026-12-01; source modified 02-11-2023, 06-11-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-10.",
     "product_mapping": "Motor Spirit; Aviation Turbine Fuel; High-Speed Diesel.",
     "conversion_note": "TMT × 1,000 × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "PPAC data are provisional market-demand estimates; Motor Spirit includes ethanol blending.",
@@ -3174,7 +3184,7 @@
     "measure": "Deliveries for inland consumption",
     "source": "Department for Energy Security and Net Zero (DESNZ)",
     "source_url": "https://assets.publishing.service.gov.uk/media/6b06ae31c29db7468056bf83/ET_3.13_NOV_26.xlsx",
-    "vintage": "DESNZ ET 3.13 workbook release date not supplied retrieved 2026-11-01; data through 2026-09.",
+    "vintage": "DESNZ ET 3.13 workbook release date not supplied retrieved 2026-12-01; data through 2026-09.",
     "product_mapping": "Petrol; Jet fuel; White diesel + Red diesel.",
     "conversion_note": "kt × 1,000 × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "June 2026 is provisional; the combined diesel series is affected by red-diesel policy changes.",
@@ -3816,7 +3826,7 @@
     "measure": "Petroleum-product consumption",
     "source": "Corporación de Reservas Estratégicas de Productos Petrolíferos (CORES)",
     "source_url": "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
-    "vintage": "CORES 2026 workbook 12-11-2026 retrieved 2026-11-01; data through 2026-09.",
+    "vintage": "CORES 2026 workbook 12-11-2026 retrieved 2026-12-01; data through 2026-09.",
     "product_mapping": "Gasolinas; Querosenos; Gasóleos.",
     "conversion_note": "t × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "CORES labels reported values as provisional; historic levels can be revised.",
@@ -5069,8 +5079,8 @@
     "country": "South Korea",
     "measure": "National petroleum-product consumption",
     "source": "Korea National Oil Corporation (KNOC) Petronet",
-    "source_url": "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=10&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000",
-    "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-11-28; data through 2026-10.",
+    "source_url": "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=11&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000",
+    "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-12-01; data through 2026-10.",
     "product_mapping": "Gasoline; aviation fuel; diesel (official KNOC product categories).",
     "conversion_note": "thousand bbl ÷ days in month ÷ 1,000.",
     "caveat": "Live statistical system values may be revised.",
@@ -5722,7 +5732,7 @@
     "measure": "Products supplied, disposition",
     "source": "Statistics Canada",
     "source_url": "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip",
-    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-11-28; data through 2026-08.",
+    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-01; data through 2026-09.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "m³ × 6.28981077 bbl/m³ ÷ days in month ÷ 1,000,000.",
     "caveat": "Products supplied is a supply/demand proxy; distillate fuel oil is broader than narrowly defined diesel.",
@@ -5819,63 +5829,63 @@
       },
       {
         "date": "2022-04-01",
-        "gasoline_mbd": 0.6673587767338731,
+        "gasoline_mbd": 0.6673604540167449,
         "jet_fuel_mbd": 0.112840672836313,
-        "diesel_mbd": 0.507867835378624,
-        "gasoline_yoy_mbd": 0.061928638199984176,
+        "diesel_mbd": 0.5081494092407609,
+        "gasoline_yoy_mbd": 0.06193031548285599,
         "jet_fuel_yoy_mbd": 0.068621625840341,
-        "diesel_yoy_mbd": 0.004392803841767989,
-        "net_yoy_mbd": 0.13494306788209315
+        "diesel_yoy_mbd": 0.004674377703904886,
+        "net_yoy_mbd": 0.13522631902710186
       },
       {
         "date": "2022-05-01",
-        "gasoline_mbd": 0.6778151678182801,
+        "gasoline_mbd": 0.6867320905189239,
         "jet_fuel_mbd": 0.10802121016397999,
-        "diesel_mbd": 0.30796313520059126,
-        "gasoline_yoy_mbd": 0.05324324816805015,
+        "diesel_mbd": 0.5255319505744452,
+        "gasoline_yoy_mbd": 0.062160170868693965,
         "jet_fuel_yoy_mbd": 0.05672678884902193,
-        "diesel_yoy_mbd": -0.21329641068405103,
-        "net_yoy_mbd": -0.10332637366697894
+        "diesel_yoy_mbd": 0.004272404689802944,
+        "net_yoy_mbd": 0.12315936440751885
       },
       {
         "date": "2022-06-01",
-        "gasoline_mbd": 0.7477194957349829,
+        "gasoline_mbd": 0.7470081181368959,
         "jet_fuel_mbd": 0.150170490095904,
-        "diesel_mbd": 0.6523120817495199,
-        "gasoline_yoy_mbd": 0.0008619137358488738,
+        "diesel_mbd": 0.5639693832209209,
+        "gasoline_yoy_mbd": 0.0001505361377619474,
         "jet_fuel_yoy_mbd": 0.09170627966803599,
-        "diesel_yoy_mbd": 0.08864670604914893,
-        "net_yoy_mbd": 0.1812148994530338
+        "diesel_yoy_mbd": 0.0003040075205499315,
+        "net_yoy_mbd": 0.09216082332634787
       },
       {
         "date": "2022-07-01",
-        "gasoline_mbd": 0.7606495408937207,
+        "gasoline_mbd": 0.7607905543932416,
         "jet_fuel_mbd": 0.16764131196720192,
-        "diesel_mbd": 0.5745027940526922,
-        "gasoline_yoy_mbd": -0.02712531618842895,
+        "diesel_mbd": 0.5351277670440058,
+        "gasoline_yoy_mbd": -0.026984302688908057,
         "jet_fuel_yoy_mbd": 0.08496641602934901,
-        "diesel_yoy_mbd": 0.060189228229346026,
-        "net_yoy_mbd": 0.11803032807026609
+        "diesel_yoy_mbd": 0.02081420122065958,
+        "net_yoy_mbd": 0.07879631456110053
       },
       {
         "date": "2022-08-01",
-        "gasoline_mbd": 0.7903885778027671,
+        "gasoline_mbd": 0.7902461440233949,
         "jet_fuel_mbd": 0.16173578834553676,
-        "diesel_mbd": 0.5487431783898397,
-        "gasoline_yoy_mbd": 0.007243224344459009,
+        "diesel_mbd": 0.5487433812869612,
+        "gasoline_yoy_mbd": 0.007100790565086834,
         "jet_fuel_yoy_mbd": 0.049792779717900956,
-        "diesel_yoy_mbd": -0.018651317904266218,
-        "net_yoy_mbd": 0.03838468615809375
+        "diesel_yoy_mbd": -0.01865111500714467,
+        "net_yoy_mbd": 0.03824245527584312
       },
       {
         "date": "2022-09-01",
-        "gasoline_mbd": 0.749340379970412,
+        "gasoline_mbd": 0.740837394450808,
         "jet_fuel_mbd": 0.143309983828706,
-        "diesel_mbd": 0.681105158171708,
-        "gasoline_yoy_mbd": 0.050541145461257986,
+        "diesel_mbd": 0.5850324918671379,
+        "gasoline_yoy_mbd": 0.04203815994165394,
         "jet_fuel_yoy_mbd": 0.05954794482353898,
-        "diesel_yoy_mbd": 0.09259440094876004,
-        "net_yoy_mbd": 0.202683491233557
+        "diesel_yoy_mbd": -0.003478265355810084,
+        "net_yoy_mbd": 0.09810783940938284
       },
       {
         "date": "2022-10-01",
@@ -5942,60 +5952,60 @@
         "gasoline_mbd": 0.696387721059936,
         "jet_fuel_mbd": 0.13379056488867,
         "diesel_mbd": 0.48240227851412504,
-        "gasoline_yoy_mbd": 0.029028944326062844,
+        "gasoline_yoy_mbd": 0.02902726704319103,
         "jet_fuel_yoy_mbd": 0.020949892052357005,
-        "diesel_yoy_mbd": -0.025465556864498973,
-        "net_yoy_mbd": 0.024513279513920877
+        "diesel_yoy_mbd": -0.02574713072663587,
+        "net_yoy_mbd": 0.024230028368912165
       },
       {
         "date": "2023-05-01",
         "gasoline_mbd": 0.7715372033365906,
         "jet_fuel_mbd": 0.13713491814421547,
         "diesel_mbd": 0.5799333355126616,
-        "gasoline_yoy_mbd": 0.09372203551831049,
+        "gasoline_yoy_mbd": 0.08480511281766667,
         "jet_fuel_yoy_mbd": 0.02911370798023548,
-        "diesel_yoy_mbd": 0.2719702003120703,
-        "net_yoy_mbd": 0.3948059438106163
+        "diesel_yoy_mbd": 0.054401384938216335,
+        "net_yoy_mbd": 0.1683202057361185
       },
       {
         "date": "2023-06-01",
         "gasoline_mbd": 0.809714386608411,
         "jet_fuel_mbd": 0.160573208128407,
         "diesel_mbd": 0.535446978322202,
-        "gasoline_yoy_mbd": 0.06199489087342813,
+        "gasoline_yoy_mbd": 0.06270626847151506,
         "jet_fuel_yoy_mbd": 0.010402718032503006,
-        "diesel_yoy_mbd": -0.11686510342731793,
-        "net_yoy_mbd": -0.04446749452138679
+        "diesel_yoy_mbd": -0.028522404898718934,
+        "net_yoy_mbd": 0.04458658160529913
       },
       {
         "date": "2023-07-01",
         "gasoline_mbd": 0.7730116567193517,
         "jet_fuel_mbd": 0.16421722014286258,
         "diesel_mbd": 0.5570374098242535,
-        "gasoline_yoy_mbd": 0.01236211582563096,
+        "gasoline_yoy_mbd": 0.012221102326110067,
         "jet_fuel_yoy_mbd": -0.003424091824339337,
-        "diesel_yoy_mbd": -0.017465384228438685,
-        "net_yoy_mbd": -0.008527360227147063
+        "diesel_yoy_mbd": 0.021909642780247762,
+        "net_yoy_mbd": 0.030706653282018492
       },
       {
         "date": "2023-08-01",
         "gasoline_mbd": 0.7861719698214077,
         "jet_fuel_mbd": 0.18384995142437033,
         "diesel_mbd": 0.5761292173795413,
-        "gasoline_yoy_mbd": -0.004216607981359366,
+        "gasoline_yoy_mbd": -0.004074174201987191,
         "jet_fuel_yoy_mbd": 0.02211416307883357,
-        "diesel_yoy_mbd": 0.0273860389897016,
-        "net_yoy_mbd": 0.045283594087175805
+        "diesel_yoy_mbd": 0.02738583609258005,
+        "net_yoy_mbd": 0.04542582496942643
       },
       {
         "date": "2023-09-01",
         "gasoline_mbd": 0.7400291537668631,
         "jet_fuel_mbd": 0.16398983333867098,
         "diesel_mbd": 0.599516458447935,
-        "gasoline_yoy_mbd": -0.009311226203548961,
+        "gasoline_yoy_mbd": -0.0008082406839449163,
         "jet_fuel_yoy_mbd": 0.020679849509964987,
-        "diesel_yoy_mbd": -0.08158869972377303,
-        "net_yoy_mbd": -0.070220076417357
+        "diesel_yoy_mbd": 0.014483966580797092,
+        "net_yoy_mbd": 0.03435557540681716
       },
       {
         "date": "2023-10-01",
@@ -6179,13 +6189,13 @@
       },
       {
         "date": "2025-04-01",
-        "gasoline_mbd": 0.7147208421716139,
+        "gasoline_mbd": 0.714730486548128,
         "jet_fuel_mbd": 0.129566118315179,
         "diesel_mbd": 0.522708224569721,
-        "gasoline_yoy_mbd": -0.0010761866227471106,
+        "gasoline_yoy_mbd": -0.0010665422462330376,
         "jet_fuel_yoy_mbd": -0.021680558403471994,
         "diesel_yoy_mbd": 0.011283920521379942,
-        "net_yoy_mbd": -0.011472824504839163
+        "net_yoy_mbd": -0.01146318012832509
       },
       {
         "date": "2025-05-01",
@@ -6199,153 +6209,163 @@
       },
       {
         "date": "2025-06-01",
-        "gasoline_mbd": 0.807681729427906,
+        "gasoline_mbd": 0.807735612140169,
         "jet_fuel_mbd": 0.182047460738623,
         "diesel_mbd": 0.5519074131072921,
-        "gasoline_yoy_mbd": 0.05992093060219994,
+        "gasoline_yoy_mbd": 0.05997481331446297,
         "jet_fuel_yoy_mbd": -0.016603213489569002,
         "diesel_yoy_mbd": -0.014200715435787936,
-        "net_yoy_mbd": 0.029117001676843002
+        "net_yoy_mbd": 0.029170884389106033
       },
       {
         "date": "2025-07-01",
-        "gasoline_mbd": 0.7999200758847765,
-        "jet_fuel_mbd": 0.20191631692702644,
-        "diesel_mbd": 0.6078708488789072,
-        "gasoline_yoy_mbd": 0.022155351194521056,
-        "jet_fuel_yoy_mbd": 0.056634876452931304,
-        "diesel_yoy_mbd": 0.012141363757316337,
-        "net_yoy_mbd": 0.0909315914047687
+        "gasoline_mbd": 0.7998983658927639,
+        "jet_fuel_mbd": 0.20192098356082355,
+        "diesel_mbd": 0.6078513707552323,
+        "gasoline_yoy_mbd": 0.02213364120250838,
+        "jet_fuel_yoy_mbd": 0.05663954308672842,
+        "diesel_yoy_mbd": 0.012121885633641472,
+        "net_yoy_mbd": 0.09089506992287827
       },
       {
         "date": "2025-08-01",
         "gasoline_mbd": 0.7887201547717442,
-        "jet_fuel_mbd": 0.18619341317899932,
-        "diesel_mbd": 0.5967920573474776,
+        "jet_fuel_mbd": 0.18619503635597226,
+        "diesel_mbd": 0.59666402926374,
         "gasoline_yoy_mbd": 0.015359109208975097,
-        "jet_fuel_yoy_mbd": -0.00249279403613617,
-        "diesel_yoy_mbd": -0.0032564988018871643,
-        "net_yoy_mbd": 0.009609816370951763
+        "jet_fuel_yoy_mbd": -0.0024911708591632276,
+        "diesel_yoy_mbd": -0.00338452688562485,
+        "net_yoy_mbd": 0.00948341146418702
       },
       {
         "date": "2025-09-01",
-        "gasoline_mbd": 0.755777791633148,
-        "jet_fuel_mbd": 0.16314259582795199,
-        "diesel_mbd": 0.665521942328674,
-        "gasoline_yoy_mbd": 0.017543330539324997,
-        "jet_fuel_yoy_mbd": 0.01091407964810398,
-        "diesel_yoy_mbd": 0.0708371068538941,
-        "net_yoy_mbd": 0.09929451704132308
+        "gasoline_mbd": 0.754310378780507,
+        "jet_fuel_mbd": 0.16314238616759297,
+        "diesel_mbd": 0.66211580013636,
+        "gasoline_yoy_mbd": 0.016075917686684038,
+        "jet_fuel_yoy_mbd": 0.010913869987744962,
+        "diesel_yoy_mbd": 0.06743096466158005,
+        "net_yoy_mbd": 0.09442075233600905
       },
       {
         "date": "2025-10-01",
-        "gasoline_mbd": 0.7221496091705507,
-        "jet_fuel_mbd": 0.1522195075476484,
-        "diesel_mbd": 0.6024508580692617,
-        "gasoline_yoy_mbd": -0.0015986264211880208,
-        "jet_fuel_yoy_mbd": 0.025941208586696157,
-        "diesel_yoy_mbd": -0.013388572363870588,
-        "net_yoy_mbd": 0.010954009801637549
+        "gasoline_mbd": 0.7221512323475234,
+        "jet_fuel_mbd": 0.15222113072462126,
+        "diesel_mbd": 0.6008881444385991,
+        "gasoline_yoy_mbd": -0.0015970032442153004,
+        "jet_fuel_yoy_mbd": 0.025942831763669016,
+        "diesel_yoy_mbd": -0.014951285994533214,
+        "net_yoy_mbd": 0.009394542524920502
       },
       {
         "date": "2025-11-01",
-        "gasoline_mbd": 0.7721658935943829,
-        "jet_fuel_mbd": 0.162843829816377,
-        "diesel_mbd": 0.5720717077944759,
-        "gasoline_yoy_mbd": 0.04093849135869887,
-        "jet_fuel_yoy_mbd": 0.02201287007248698,
-        "diesel_yoy_mbd": 0.03148616373354296,
-        "net_yoy_mbd": 0.09443752516472881
+        "gasoline_mbd": 0.77216442597187,
+        "jet_fuel_mbd": 0.162835024081299,
+        "diesel_mbd": 0.5683085140107851,
+        "gasoline_yoy_mbd": 0.04093702373618591,
+        "jet_fuel_yoy_mbd": 0.02200406433740898,
+        "diesel_yoy_mbd": 0.027722969949852128,
+        "net_yoy_mbd": 0.09066405802344701
       },
       {
         "date": "2025-12-01",
-        "gasoline_mbd": 0.7461693820155725,
+        "gasoline_mbd": 0.7461789181802883,
         "jet_fuel_mbd": 0.14241734470540743,
-        "diesel_mbd": 0.5611227433679293,
-        "gasoline_yoy_mbd": 0.032076614647148616,
+        "diesel_mbd": 0.5591948149183635,
+        "gasoline_yoy_mbd": 0.03208615081186439,
         "jet_fuel_yoy_mbd": 0.00306638419893579,
-        "diesel_yoy_mbd": 0.023639137844876146,
-        "net_yoy_mbd": 0.05878213669096055
+        "diesel_yoy_mbd": 0.02171120939531035,
+        "net_yoy_mbd": 0.05686374440611053
       },
       {
         "date": "2026-01-01",
-        "gasoline_mbd": 0.6663212487760306,
+        "gasoline_mbd": 0.6663214516731523,
         "jet_fuel_mbd": 0.14228708475333193,
-        "diesel_mbd": 0.5564297329450228,
-        "gasoline_yoy_mbd": -0.03904450759757905,
+        "diesel_mbd": 0.5503878624576338,
+        "gasoline_yoy_mbd": -0.03904430470045739,
         "jet_fuel_yoy_mbd": -0.015427688436080333,
-        "diesel_yoy_mbd": -0.005862509431883267,
-        "net_yoy_mbd": -0.06033470546554265
+        "diesel_yoy_mbd": -0.01190437991927229,
+        "net_yoy_mbd": -0.06637637305581001
       },
       {
         "date": "2026-02-01",
-        "gasoline_mbd": 0.7341556985183572,
+        "gasoline_mbd": 0.7341539014295657,
         "jet_fuel_mbd": 0.15242255684210249,
-        "diesel_mbd": 0.5665246038704936,
-        "gasoline_yoy_mbd": 0.05080033059220179,
+        "diesel_mbd": 0.5665169662431301,
+        "gasoline_yoy_mbd": 0.05079853350341035,
         "jet_fuel_yoy_mbd": 0.02213249628303643,
-        "diesel_yoy_mbd": -0.009807612079221317,
-        "net_yoy_mbd": 0.0631252147960169
+        "diesel_yoy_mbd": -0.009815249706584872,
+        "net_yoy_mbd": 0.0631157800798619
       },
       {
         "date": "2026-03-01",
-        "gasoline_mbd": 0.7086001393892409,
-        "jet_fuel_mbd": 0.14513697772350678,
-        "diesel_mbd": 0.539902139212679,
-        "gasoline_yoy_mbd": 0.016916750411597348,
-        "jet_fuel_yoy_mbd": -0.029036607074022586,
-        "diesel_yoy_mbd": 0.0018061901765981103,
-        "net_yoy_mbd": -0.010313666485827128
+        "gasoline_mbd": 0.7086007480806059,
+        "jet_fuel_mbd": 0.1424250547960287,
+        "diesel_mbd": 0.5397428649722129,
+        "gasoline_yoy_mbd": 0.016917359102962326,
+        "jet_fuel_yoy_mbd": -0.03174853000150066,
+        "diesel_yoy_mbd": 0.0016469159361319763,
+        "net_yoy_mbd": -0.013184254962406355
       },
       {
         "date": "2026-04-01",
-        "gasoline_mbd": 0.6590794988173221,
-        "jet_fuel_mbd": 0.14428008230979897,
-        "diesel_mbd": 0.5286468542383961,
-        "gasoline_yoy_mbd": -0.05564134335429183,
-        "jet_fuel_yoy_mbd": 0.014713963994619966,
-        "diesel_yoy_mbd": 0.005938629668675088,
-        "net_yoy_mbd": -0.03498874969099677
+        "gasoline_mbd": 0.659102351796453,
+        "jet_fuel_mbd": 0.144280501630517,
+        "diesel_mbd": 0.528626936504291,
+        "gasoline_yoy_mbd": -0.05562813475167494,
+        "jet_fuel_yoy_mbd": 0.014714383315338003,
+        "diesel_yoy_mbd": 0.005918711934570053,
+        "net_yoy_mbd": -0.034995039501766884
       },
       {
         "date": "2026-05-01",
-        "gasoline_mbd": 0.7524780622178826,
-        "jet_fuel_mbd": 0.15073977883972547,
-        "diesel_mbd": 0.6018661085647732,
-        "gasoline_yoy_mbd": 0.013334195935278403,
-        "jet_fuel_yoy_mbd": -0.0024830549742987096,
-        "diesel_yoy_mbd": 0.08075386599042189,
-        "net_yoy_mbd": 0.09160500695140159
+        "gasoline_mbd": 0.7743298793184707,
+        "jet_fuel_mbd": 0.15595037981986645,
+        "diesel_mbd": 0.5986585079691948,
+        "gasoline_yoy_mbd": 0.03518601303586655,
+        "jet_fuel_yoy_mbd": 0.0027275460058422685,
+        "diesel_yoy_mbd": 0.07754626539484355,
+        "net_yoy_mbd": 0.11545982443655237
       },
       {
         "date": "2026-06-01",
-        "gasoline_mbd": 0.76688937133943,
-        "jet_fuel_mbd": 0.15820069150596297,
-        "diesel_mbd": 0.567970960832795,
-        "gasoline_yoy_mbd": -0.04079235808847592,
-        "jet_fuel_yoy_mbd": -0.02384676923266002,
-        "diesel_yoy_mbd": 0.01606354772550289,
-        "net_yoy_mbd": -0.04857557959563305
+        "gasoline_mbd": 0.782441557449332,
+        "jet_fuel_mbd": 0.160141936769944,
+        "diesel_mbd": 0.564706968363883,
+        "gasoline_yoy_mbd": -0.02529405469083701,
+        "jet_fuel_yoy_mbd": -0.02190552396867898,
+        "diesel_yoy_mbd": 0.012799555256590933,
+        "net_yoy_mbd": -0.034400023402925056
       },
       {
         "date": "2026-07-01",
-        "gasoline_mbd": 0.7878767114371994,
-        "jet_fuel_mbd": 0.18059487290233453,
-        "diesel_mbd": 0.5467779168698971,
-        "gasoline_yoy_mbd": -0.012043364447577143,
-        "jet_fuel_yoy_mbd": -0.02132144402469191,
-        "diesel_yoy_mbd": -0.061092932009010115,
-        "net_yoy_mbd": -0.09445774048127917
+        "gasoline_mbd": 0.8012080668127752,
+        "jet_fuel_mbd": 0.17989893577520227,
+        "diesel_mbd": 0.5451086822503878,
+        "gasoline_yoy_mbd": 0.0013097009200113696,
+        "jet_fuel_yoy_mbd": -0.02202204778562128,
+        "diesel_yoy_mbd": -0.06274268850484455,
+        "net_yoy_mbd": -0.08345503537045446
       },
       {
         "date": "2026-08-01",
-        "gasoline_mbd": 0.7672351756670323,
-        "jet_fuel_mbd": 0.1740861361381142,
-        "diesel_mbd": 0.567031716240662,
-        "gasoline_yoy_mbd": -0.02148497910471192,
-        "jet_fuel_yoy_mbd": -0.012107277040885128,
-        "diesel_yoy_mbd": -0.02976034110681569,
-        "net_yoy_mbd": -0.06335259725241274
+        "gasoline_mbd": 0.7671075533775378,
+        "jet_fuel_mbd": 0.17448320580511065,
+        "diesel_mbd": 0.5688728047221775,
+        "gasoline_yoy_mbd": -0.0216126013942064,
+        "jet_fuel_yoy_mbd": -0.011711830550861613,
+        "diesel_yoy_mbd": -0.027791224541562465,
+        "net_yoy_mbd": -0.061115656486630476
+      },
+      {
+        "date": "2026-09-01",
+        "gasoline_mbd": 0.7699546057880099,
+        "jet_fuel_mbd": 0.17008675657839098,
+        "diesel_mbd": 0.5702279545974299,
+        "gasoline_yoy_mbd": 0.015644227007502898,
+        "jet_fuel_yoy_mbd": 0.006944370410798012,
+        "diesel_yoy_mbd": -0.09188784553893004,
+        "net_yoy_mbd": -0.06929924812062913
       }
     ]
   }
