@@ -2157,4 +2157,6 @@ date,value,reference_date,reference_value,period_start,published_date,source_url
 2026-11-26,26759.0,2025-11-27,27438.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
 2026-11-27,28642.0,2025-11-28,28642.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
 2026-11-28,23340.0,2025-11-29,23821.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
-2026-11-29,26445.0,2025-11-30,26609.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
+2026-11-29,26447.0,2025-11-30,26609.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
+2026-11-30,27337.0,2025-12-01,28269.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
+2026-12-01,24236.0,2025-12-02,24912.0,,,https://www.eurocontrol.int/Economics/tfc_ct_data.json
