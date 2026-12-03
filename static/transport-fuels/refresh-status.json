@@ -1,17 +1,17 @@
 {
   "schedule": "Existing GitHub Actions weekday refresh (14:00, 16:00, and 23:30 UTC)",
-  "last_run_at": "2026-12-02T18:47:01.212634+00:00",
+  "last_run_at": "2026-12-03T16:22:03.502407+00:00",
   "countries": {
     "United States": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.eia.gov/dnav/pet/xls/PET_CONS_PSUP_DC_NUS_MBBLPD_M.xls"
       ],
-      "vintage": "EIA Product Supplied workbook retrieved 2026-12-02; data through 2026-09.",
+      "vintage": "EIA Product Supplied workbook retrieved 2026-12-03; data through 2026-09.",
       "validation_note": "Data 1 source keys MGFUPUS2, MKJUPUS2 and MDIUPUS2; final row 2026-09 checked after workbook parsing.",
       "source_extract_sha256": "3a43075ae7d47047b6964d3f834b91e3c112dc3e2e57de5546705a74458b1ce5",
       "last_data_change_at": "2026-12-01T04:40:49.465391+00:00"
@@ -19,14 +19,14 @@
     "India": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://ppac.gov.in/consumption/products-wise",
         "https://ppac.gov.in/AjaxController/getConsumptionPetroleumProductsData"
       ],
-      "vintage": "PPAC domestic consumption retrieved 2026-12-02; source modified 02-11-2023, 06-11-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-10.",
+      "vintage": "PPAC domestic consumption retrieved 2026-12-03; source modified 02-11-2023, 06-11-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-10.",
       "validation_note": "PPAC reportBy=1 pageId=43; exact titles MS, ATF, HSD and April-March fiscal columns mapped to calendar months. Final native row 2026-10: 3795.0, 776.0, 8534.0 TMT.",
       "source_extract_sha256": "17545ba6cf4488ff9fe17089e93e7a05a676df0dc2c359393c3ff7c1eaa543f9",
       "last_data_change_at": "2026-11-06T20:16:26.954351+00:00"
@@ -34,14 +34,14 @@
     "Brazil": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv",
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos"
       ],
-      "vintage": "ANP fuel-sales CSV retrieved 2026-12-02; data through 2026-10.",
+      "vintage": "ANP fuel-sales CSV retrieved 2026-12-03; data through 2026-10.",
       "validation_note": "ANP state-level CSV aggregated once across 27 federative units for GASOLINA C, QUEROSENE DE AVIAÇÃO and ÓLEO DIESEL. Final native row 2026-10: 4114785.9390000002, 653406.005, 6399628.67 m3.",
       "source_extract_sha256": "7dadc400ba563a2c24e5474d6edbb8fbb1c7d2043a7b804ada131c31fd3e739f",
       "last_data_change_at": "2026-12-01T06:59:25.261327+00:00"
@@ -49,22 +49,22 @@
     "Japan": {
       "status": "error",
       "latest_month": "2026-07-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
       "last_success_at": null,
       "message": "ValueError: METI workbooks yielded no validated rows: METI workbook has no validated Domestic Sales gasoline/jet fuel/gas oil rows"
     },
     "Mexico": {
       "status": "error",
       "latest_month": "2026-07-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
       "last_success_at": null,
       "message": "RuntimeError: PEMEX RVOLVIN official export parser still requires live historical endpoint verification"
     },
     "United Kingdom": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://assets.publishing.service.gov.uk/media/6b06ae31c29db7468056bf83/ET_3.13_NOV_26.xlsx"
@@ -77,8 +77,8 @@
     "Spain": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
@@ -97,20 +97,20 @@
     "Australia": {
       "status": "error",
       "latest_month": "2026-06-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
       "last_success_at": null,
       "message": "RuntimeError: Australian Petroleum Statistics official workbook parser still requires live attachment verification"
     },
     "South Korea": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=11&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000"
       ],
-      "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-12-02; data through 2026-10.",
+      "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-12-03; data through 2026-10.",
       "validation_note": "KDCQ0200 monthly national product extract; returned headers confirm gasoline 휘발유, aviation fuel 항공유 and diesel 경유 positions for requested product codes. Final native row 2026-10: 8122.0, 603.0, 11131.0 thousand barrels.",
       "source_extract_sha256": "c1a8a16469513132b4b4c54d6752a96a267410107aecc5997e733ada1cd8589f",
       "last_data_change_at": "2026-11-24T01:29:56.489927+00:00"
@@ -118,13 +118,13 @@
     "Canada": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-02T18:47:01.212634+00:00",
-      "last_success_at": "2026-12-02T18:47:01.212634+00:00",
+      "last_attempt_at": "2026-12-03T16:22:03.502407+00:00",
+      "last_success_at": "2026-12-03T16:22:03.502407+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip"
       ],
-      "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-02; data through 2026-09.",
+      "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-03; data through 2026-09.",
       "validation_note": "Canada / Products supplied, disposition / three mapped products; final row 2026-09 checked after CSV pivot.",
       "source_extract_sha256": "9b0bd3e1106425b39d6b942e908c1a3f398c168f563588153821c6da019e2fc4",
       "last_data_change_at": "2026-12-01T04:40:49.465391+00:00"
