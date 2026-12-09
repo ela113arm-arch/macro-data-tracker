@@ -1,6 +1,6 @@
 # SPR award buyers and delivery windows
 
-Refreshed: 2026-11-08 19:53 UTC
+Refreshed: 2026-12-09 01:24 UTC
 
 This report lists every public FY26 SPR award buyer, the award date, the awarded volume, and the delivery window tied to that award tranche. DOE award PDFs publish buyer volumes, but not buyer-level allocation by site, quality, or month. The delivery windows below are therefore tranche-level windows from the matching RFP.
 
