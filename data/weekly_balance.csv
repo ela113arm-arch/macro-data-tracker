@@ -1,4 +1,5 @@
 period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,refinery_output,product_supplied
+2026-12-04,crude_PADD1,,,,0.763,,,,
 2026-11-27,crude_PADD1,,,,0.836,,,,
 2026-11-20,crude_PADD1,,,,0.815,,,,
 2026-11-13,crude_PADD1,,,,0.841,,,,
@@ -18,7 +19,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,crude_PADD1,,,,0.775,,,,
 2026-07-31,crude_PADD1,,,,0.763,,,,
 2026-07-24,crude_PADD1,,,,0.795,,,,
-2026-07-17,crude_PADD1,,,,0.804,,,,
+2026-12-04,crude_PADD2,,,,4.16,,,,
 2026-11-27,crude_PADD2,,,,4.137,,,,
 2026-11-20,crude_PADD2,,,,4.162,,,,
 2026-11-13,crude_PADD2,,,,4.052,,,,
@@ -38,7 +39,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,crude_PADD2,,,,4.21,,,,
 2026-07-31,crude_PADD2,,,,4.192,,,,
 2026-07-24,crude_PADD2,,,,4.336,,,,
-2026-07-17,crude_PADD2,,,,4.28,,,,
+2026-12-04,crude_PADD3,,,,9.858,,,,
 2026-11-27,crude_PADD3,,,,9.905,,,,
 2026-11-20,crude_PADD3,,,,9.787,,,,
 2026-11-13,crude_PADD3,,,,9.42,,,,
@@ -58,7 +59,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,crude_PADD3,,,,9.588,,,,
 2026-07-31,crude_PADD3,,,,9.484,,,,
 2026-07-24,crude_PADD3,,,,9.588,,,,
-2026-07-17,crude_PADD3,,,,9.379,,,,
+2026-12-04,crude_PADD4,,,,0.621,,,,
 2026-11-27,crude_PADD4,,,,0.613,,,,
 2026-11-20,crude_PADD4,,,,0.612,,,,
 2026-11-13,crude_PADD4,,,,0.601,,,,
@@ -78,7 +79,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,crude_PADD4,,,,0.615,,,,
 2026-07-31,crude_PADD4,,,,0.663,,,,
 2026-07-24,crude_PADD4,,,,0.647,,,,
-2026-07-17,crude_PADD4,,,,0.655,,,,
+2026-12-04,crude_PADD5,,,,2.039,,,,
 2026-11-27,crude_PADD5,,,,1.914,,,,
 2026-11-20,crude_PADD5,,,,1.97,,,,
 2026-11-13,crude_PADD5,,,,2.004,,,,
@@ -98,7 +99,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,crude_PADD5,,,,1.991,,,,
 2026-07-31,crude_PADD5,,,,2.05,,,,
 2026-07-24,crude_PADD5,,,,1.971,,,,
-2026-07-17,crude_PADD5,,,,1.948,,,,
+2026-12-04,crude_US,14.215,6.444,3.538,17.442,267072.0,-0.4837142857142857,,
 2026-11-27,crude_US,14.088,5.704,3.722,17.405,270458.0,-0.42957142857142855,,
 2026-11-20,crude_US,14.065,6.25,3.269,17.346,273465.0,-0.4137142857142857,,
 2026-11-13,crude_US,14.032,5.576,4.488,16.918,276361.0,-0.45342857142857146,,
@@ -117,8 +118,8 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-14,crude_US,13.83,6.593,4.066,17.395,293426.0,-0.7525714285714286,,
 2026-08-07,crude_US,13.805,7.339,3.058,17.179,298694.0,-0.8735714285714286,,
 2026-07-31,crude_US,13.804,6.198,3.685,17.153,304809.0,-0.4058571428571428,,
-2026-07-24,crude_US,13.796,5.683,3.467,17.336,307650.0,-0.5424285714285715,,
-2026-07-17,crude_US,13.798,5.806,3.353,17.065,311447.0,,,
+2026-07-24,crude_US,13.796,5.683,3.467,17.336,307650.0,,,
+2026-12-04,distillate_US,,0.117,1.591,,,,5.468,3.152
 2026-11-27,distillate_US,,0.094,1.299,,,,5.527,4.151
 2026-11-20,distillate_US,,0.103,1.302,,,,5.219,3.917
 2026-11-13,distillate_US,,0.133,1.354,,,,5.231,3.785
@@ -138,7 +139,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,distillate_US,,0.111,1.935,,,,5.28,3.458
 2026-07-31,distillate_US,,0.099,1.884,,,,5.23,3.941
 2026-07-24,distillate_US,,0.098,1.786,,,,5.364,3.524
-2026-07-17,distillate_US,,0.173,1.604,,,,5.349,3.718
+2026-12-04,gasoline_US,,0.38,,,,,9.362,8.559
 2026-11-27,gasoline_US,,0.288,,,,,9.648,8.655
 2026-11-20,gasoline_US,,0.314,,,,,9.682,8.714
 2026-11-13,gasoline_US,,0.533,,,,,9.424,8.79
@@ -158,7 +159,7 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,gasoline_US,,0.583,,,,,9.568,8.964
 2026-07-31,gasoline_US,,0.463,,,,,9.569,9.031
 2026-07-24,gasoline_US,,0.659,,,,,9.878,9.041
-2026-07-17,gasoline_US,,0.494,,,,,9.7,8.947
+2026-12-04,jet_fuel_US,,0.057,0.376,,,,2.054,1.993
 2026-11-27,jet_fuel_US,,0.113,0.293,,,,1.952,1.454
 2026-11-20,jet_fuel_US,,0.004,0.362,,,,1.98,1.756
 2026-11-13,jet_fuel_US,,0.18,0.28,,,,2.066,1.657
@@ -178,4 +179,3 @@ period,product,production,imports,exports,refinery_input,spr_stocks,spr_change,r
 2026-08-07,jet_fuel_US,,0.133,0.443,,,,2.05,1.982
 2026-07-31,jet_fuel_US,,0.015,0.445,,,,2.068,1.629
 2026-07-24,jet_fuel_US,,0.044,0.363,,,,2.065,1.828
-2026-07-17,jet_fuel_US,,0.155,0.29,,,,2.135,2.146
