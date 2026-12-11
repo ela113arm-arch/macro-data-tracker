@@ -1755,6 +1755,12 @@ YYYYMM,Country,Fuel,Value,source_url
 202610,Austria,PluginHybrid,3420.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Austria,BatteryElectric,8434.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Austria,Others,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,Diesel,2006.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,Petrol,4201.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,NonPluginHybrid,7162.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,PluginHybrid,2813.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,BatteryElectric,9485.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Austria,Others,2.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201301,Belgium,Diesel,34595.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201301,Belgium,Petrol,15409.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201301,Belgium,NonPluginHybrid,644.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
@@ -12699,7 +12705,7 @@ YYYYMM,Country,Fuel,Value,source_url
 202509,Denmark,Diesel,1186.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202509,Denmark,Petrol,3299.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202509,Denmark,PluginHybrid,302.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202509,Denmark,BatteryElectric,12987.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202509,Denmark,BatteryElectric,12986.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202509,Denmark,Others,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202510,Denmark,Diesel,985.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202510,Denmark,Petrol,3486.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
@@ -12764,8 +12770,13 @@ YYYYMM,Country,Fuel,Value,source_url
 202610,Denmark,Diesel,457.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Denmark,Petrol,1745.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Denmark,PluginHybrid,26.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202610,Denmark,BatteryElectric,16673.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202610,Denmark,BatteryElectric,16672.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Denmark,Others,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Denmark,Diesel,494.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Denmark,Petrol,1619.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Denmark,PluginHybrid,13.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Denmark,BatteryElectric,19630.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Denmark,Others,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202201,EFTA,Diesel,2320.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202201,EFTA,Petrol,6519.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202201,EFTA,NonPluginHybrid,4398.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
