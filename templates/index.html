@@ -519,6 +519,7 @@
                 gap: 8px;
                 padding: 0 4px;
             }
+            .policy-crack-legend { grid-column: 1 / -1; }
             .policy-mobile-legend h4 {
                 margin: 2px 0 5px;
                 color: #334155;
@@ -922,13 +923,13 @@
             <div class="card">
                 <div class="card-header">
                     <span>Rates vs Inflation</span>
-                    <span class="source">FRED / BLS</span>
+                    <span class="source">FRED / BLS / Yahoo Finance</span>
                 </div>
                 <div class="card-body">
                     <div class="chart-desc" id="fed-funds-latest" aria-live="polite">Daily effective fed funds: loading…</div>
-                    <div id="policy-mobile-legend" class="policy-mobile-legend" role="group" aria-label="Toggle rates and inflation series"></div>
+                    <div id="policy-mobile-legend" class="policy-mobile-legend" role="group" aria-label="Toggle rates, inflation, and crack spread series"></div>
                     <div id="policy-inflation-labor-chart" class="chart-lg"><div class="loading">Loading...</div></div>
-                    <div class="chart-desc">Rates use the left percent axis. CPI, Core PCE, and PPI Final Demand are 12-month year-over-year rates on the right percent axis.</div>
+                    <div class="chart-desc">Rates use the left percent axis. CPI, Core PCE, and PPI Final Demand are 12-month year-over-year rates on the right percent axis.<span id="policy-crack-note" hidden> The 3-2-1 crack uses the green outer axis ($/bbl): two barrels of RBOB gasoline and one of ULSD, less three of WTI, divided by three. Uses Yahoo Finance futures closes.</span></div>
                     <div class="card" id="employment-index-card" style="margin-top: 18px;">
                         <div class="card-header">
                             <span>Employment Activity Index</span>
@@ -5804,19 +5805,23 @@
             if (chart.policyBreakpointChange) {
                 policyMobile.removeEventListener('change', chart.policyBreakpointChange);
             }
+            const crackAxis = desktopLayout.yaxis3;
             const plot = () => Plotly.newPlot(chart, traces, policyMobile.matches ? {
                 ...desktopLayout,
                 showlegend: false,
-                margin: { l: 37, r: 43, b: 29, t: 10, pad: 0 },
+                margin: { l: crackAxis ? 34 : 37, r: crackAxis ? 64 : 43, b: 29, t: 10, pad: 0 },
                 xaxis: { ...desktopLayout.xaxis, tickmode: 'auto', dtick: undefined, nticks: 6 },
                 yaxis: { ...desktopLayout.yaxis, title: { text: '' }, ticklen: 3 },
-                yaxis2: { ...desktopLayout.yaxis2, title: { text: '' }, ticklen: 3, nticks: 5 }
+                yaxis2: { ...desktopLayout.yaxis2, title: { text: '' }, ticklen: 3, nticks: 5 },
+                ...(crackAxis && { yaxis3: { ...crackAxis, title: { text: '' }, shift: 31, ticklen: 3 } })
             } : desktopLayout);
             await plot();
             legend.replaceChildren();
             const buttons = [];
-            for (const [axis, label] of [['y', 'Rates · left axis'], ['y2', 'Inflation YoY · right axis']]) {
+            for (const [axis, label] of [['y', 'Rates · left axis'], ['y2', 'Inflation YoY · right axis'], ['y3', 'Refining margin · outer right axis']]) {
+                if (!traces.some(trace => trace.yaxis === axis)) continue;
                 const group = document.createElement('div');
+                if (axis === 'y3') group.className = 'policy-crack-legend';
                 const title = document.createElement('h4');
                 title.textContent = label;
                 group.append(title);
@@ -5830,7 +5835,7 @@
                     swatch.setAttribute('aria-hidden', 'true');
                     swatch.style.borderColor = trace.line.color;
                     swatch.style.borderTopStyle = { dash: 'dashed', dot: 'dotted' }[trace.line.dash] || 'solid';
-                    button.append(swatch, document.createTextNode(trace.name));
+                    button.append(swatch, document.createTextNode(axis === 'y3' ? trace.name + ' ($/bbl)' : trace.name));
                     button.onclick = async () => {
                         const show = chart.data[index].visible === 'legendonly';
                         await Plotly.restyle(chart, { visible: show ? true : 'legendonly' }, [index]);
@@ -5853,12 +5858,15 @@
 
         async function loadPolicyInflationLabor() {
             try {
-                const [yieldsRes, cpiRes, ppiRes, claimsRes, employmentIndexRes] = await Promise.all([
+                const [yieldsRes, cpiRes, ppiRes, claimsRes, employmentIndexRes, crackData] = await Promise.all([
                     fetch('/api/treasury-yields'),
                     fetch('/api/cpi'),
                     fetch('/api/ppi'),
                     fetch('/api/jobless-claims'),
-                    fetch('/api/employment-index')
+                    fetch('/api/employment-index'),
+                    fetch('/api/petroleum/crack-spreads')
+                        .then(res => res.ok ? res.json() : [])
+                        .catch(() => [])
                 ]);
                 const yields = await yieldsRes.json();
                 const cpi = await cpiRes.json();
@@ -5951,6 +5959,21 @@
                     }
                 ];
 
+                const crackRows = Array.isArray(crackData)
+                    ? crackData.filter(row => row.date >= startDate).sort((a, b) => a.date.localeCompare(b.date))
+                    : [];
+                const hasCrack = crackRows.some(row => numericOrNull(row.crack_321) !== null);
+                document.getElementById('policy-crack-note').hidden = !hasCrack;
+                const crackColor = '#15803d';
+                if (hasCrack) series.push({
+                    x: crackRows.map(row => row.date),
+                    y: crackRows.map(row => row.crack_321),
+                    name: '3-2-1 Crack',
+                    unit: ' $/bbl',
+                    yaxis: 'y3',
+                    line: { color: crackColor, width: 2, dash: 'dash' }
+                });
+
                 const traces = series.map(item => {
                     const rawValues = item.y.map(numericOrNull);
                     return {
@@ -5963,7 +5986,7 @@
                         connectgaps: false,
                         yaxis: item.yaxis || 'y',
                         line: item.line,
-                        hovertemplate: `${item.name}<br>%{x}<br>%{y:${item.name === 'Fed Funds' ? '.2f' : '.1f'}}${item.unit}<extra></extra>`
+                        hovertemplate: `${item.name}<br>%{x}<br>%{y:${item.name === 'Fed Funds' || item.yaxis === 'y3' ? '.2f' : '.1f'}}${item.unit}<extra></extra>`
                     };
                 });
 
@@ -6000,7 +6023,7 @@
                     ...baseLayout,
                     hovermode: 'x unified',
                     showlegend: true,
-                    margin: { ...baseLayout.margin, l: 64, r: 74, b: 84, t: 32 },
+                    margin: { ...baseLayout.margin, l: 64, r: hasCrack ? 142 : 74, b: 84, t: 32 },
                     legend: {
                         orientation: 'h',
                         x: 0.5,
@@ -6043,7 +6066,23 @@
                         zerolinecolor: '#fca5a5',
                         ticksuffix: '%',
                         zerolinewidth: 1
-                    }
+                    },
+                    ...(hasCrack && { yaxis3: {
+                        ...axisTickStyle,
+                        title: { text: '3-2-1 crack ($/bbl)', font: { size: 11, color: crackColor }, standoff: 8 },
+                        anchor: 'free',
+                        position: 1,
+                        shift: 58,
+                        overlaying: 'y',
+                        side: 'right',
+                        tickprefix: '$',
+                        tickformat: '.0f',
+                        nticks: 5,
+                        tickcolor: crackColor,
+                        tickfont: { size: 11, color: crackColor },
+                        showgrid: false,
+                        zeroline: false
+                    } })
                 });
 
                 claims = forwardFillPeriodWithPriorValue(
