@@ -510,6 +510,48 @@
             .hamburger { display: block !important; }
         }
 
+        .policy-mobile-legend { display: none; }
+        @media (max-width: 600px) {
+            #policy-inflation-labor-chart { height: 310px; min-height: 310px; }
+            .policy-mobile-legend {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                padding: 0 4px;
+            }
+            .policy-mobile-legend h4 {
+                margin: 2px 0 5px;
+                color: #334155;
+                font-size: 12px;
+            }
+            .policy-mobile-legend button {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                width: 100%;
+                min-height: 44px;
+                padding: 4px 7px;
+                border: 1px solid #d5dee9;
+                border-radius: 6px;
+                margin: 0 0 4px;
+                background: #f8fafc;
+                color: #24364b;
+                font: 600 12px/1.2 system-ui, sans-serif;
+                text-align: left;
+                cursor: pointer;
+            }
+            .policy-mobile-legend button[aria-pressed="false"] {
+                color: #52637a;
+                background: #fff;
+                text-decoration: line-through;
+            }
+            .policy-series-swatch {
+                width: 15px;
+                flex: 0 0 auto;
+                border-top: 3px solid;
+            }
+        }
+
         /* Mobile hamburger menu */
         .hamburger {
             display: none;
@@ -884,6 +926,7 @@
                 </div>
                 <div class="card-body">
                     <div class="chart-desc" id="fed-funds-latest" aria-live="polite">Daily effective fed funds: loading…</div>
+                    <div id="policy-mobile-legend" class="policy-mobile-legend" role="group" aria-label="Toggle rates and inflation series"></div>
                     <div id="policy-inflation-labor-chart" class="chart-lg"><div class="loading">Loading...</div></div>
                     <div class="chart-desc">Rates use the left percent axis. CPI, Core PCE, and PPI Final Demand are 12-month year-over-year rates on the right percent axis.</div>
                     <div class="card" id="employment-index-card" style="margin-top: 18px;">
@@ -2382,8 +2425,10 @@
             const chartElement = typeof element === 'string' ? document.getElementById(element) : element;
             const compactLayout = cleanLayout(layout);
             const traces = legendTraces(data);
-            if (window.innerWidth <= 600 && traces.length > 5) compactLayout.showlegend = false;
-            ensureMobileLegend(chartElement, data);
+            if (chartElement?.id !== 'policy-inflation-labor-chart') {
+                if (window.innerWidth <= 600 && traces.length > 5) compactLayout.showlegend = false;
+                ensureMobileLegend(chartElement, data);
+            }
             return originalNewPlot(element, data, compactLayout, { ...plotlyConfig, ...config })
                 .then(chart => {
                     if (chartElement) {
@@ -5751,6 +5796,61 @@
             });
         }
 
+        const policyMobile = window.matchMedia('(max-width: 600px)');
+
+        async function renderPolicyChart(traces, desktopLayout) {
+            const chart = document.getElementById('policy-inflation-labor-chart');
+            const legend = document.getElementById('policy-mobile-legend');
+            if (chart.policyBreakpointChange) {
+                policyMobile.removeEventListener('change', chart.policyBreakpointChange);
+            }
+            const plot = () => Plotly.newPlot(chart, traces, policyMobile.matches ? {
+                ...desktopLayout,
+                showlegend: false,
+                margin: { l: 37, r: 43, b: 29, t: 10, pad: 0 },
+                xaxis: { ...desktopLayout.xaxis, tickmode: 'auto', dtick: undefined, nticks: 6 },
+                yaxis: { ...desktopLayout.yaxis, title: { text: '' }, ticklen: 3 },
+                yaxis2: { ...desktopLayout.yaxis2, title: { text: '' }, ticklen: 3, nticks: 5 }
+            } : desktopLayout);
+            await plot();
+            legend.replaceChildren();
+            const buttons = [];
+            for (const [axis, label] of [['y', 'Rates · left axis'], ['y2', 'Inflation YoY · right axis']]) {
+                const group = document.createElement('div');
+                const title = document.createElement('h4');
+                title.textContent = label;
+                group.append(title);
+                traces.forEach((trace, index) => {
+                    if (trace.yaxis !== axis) return;
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.setAttribute('aria-pressed', 'true');
+                    const swatch = document.createElement('span');
+                    swatch.className = 'policy-series-swatch';
+                    swatch.setAttribute('aria-hidden', 'true');
+                    swatch.style.borderColor = trace.line.color;
+                    swatch.style.borderTopStyle = { dash: 'dashed', dot: 'dotted' }[trace.line.dash] || 'solid';
+                    button.append(swatch, document.createTextNode(trace.name));
+                    button.onclick = async () => {
+                        const show = chart.data[index].visible === 'legendonly';
+                        await Plotly.restyle(chart, { visible: show ? true : 'legendonly' }, [index]);
+                        button.setAttribute('aria-pressed', String(show));
+                    };
+                    buttons.push(button);
+                    group.append(button);
+                });
+                legend.append(group);
+            }
+            chart.policyBreakpointChange = async () => {
+                // Pass fresh trace objects when crossing the breakpoint because Plotly
+                // may have changed a trace's visibility through either legend.
+                traces = traces.map(trace => ({ ...trace, visible: true }));
+                await plot();
+                buttons.forEach(button => button.setAttribute('aria-pressed', 'true'));
+            };
+            policyMobile.addEventListener('change', chart.policyBreakpointChange);
+        }
+
         async function loadPolicyInflationLabor() {
             try {
                 const [yieldsRes, cpiRes, ppiRes, claimsRes, employmentIndexRes] = await Promise.all([
@@ -5896,7 +5996,7 @@
                     tickfont: { size: 11, color: '#64748b' }
                 };
 
-                Plotly.newPlot('policy-inflation-labor-chart', traces, {
+                await renderPolicyChart(traces, {
                     ...baseLayout,
                     hovermode: 'x unified',
                     showlegend: true,
