@@ -4,7 +4,7 @@
     "measure": "Product supplied (implied-demand proxy)",
     "source": "U.S. Energy Information Administration (EIA)",
     "source_url": "https://www.eia.gov/dnav/pet/xls/PET_CONS_PSUP_DC_NUS_MBBLPD_M.xls",
-    "vintage": "EIA Product Supplied workbook retrieved 2026-12-12; data through 2026-09.",
+    "vintage": "EIA Product Supplied workbook retrieved 2026-12-15; data through 2026-09.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "reported daily rate ÷ 1,000.",
     "caveat": "Product supplied measures primary-supply-chain disappearance, not direct retail purchases.",
@@ -646,7 +646,7 @@
     "measure": "Domestic petroleum-product consumption / market demand",
     "source": "Petroleum Planning & Analysis Cell (PPAC), Government of India",
     "source_url": "https://ppac.gov.in/consumption/products-wise",
-    "vintage": "PPAC domestic consumption retrieved 2026-12-12; source modified 02-11-2023, 07-12-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-11.",
+    "vintage": "PPAC domestic consumption retrieved 2026-12-15; source modified 02-11-2023, 07-12-2026, 10-03-2026, 10-04-2023, 13-07-2026, 26-10-2023, 30-12-2024; data through 2026-11.",
     "product_mapping": "Motor Spirit; Aviation Turbine Fuel; High-Speed Diesel.",
     "conversion_note": "TMT × 1,000 × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "PPAC data are provisional market-demand estimates; Motor Spirit includes ethanol blending.",
@@ -1308,7 +1308,7 @@
     "measure": "National fuel sales",
     "source": "Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP)",
     "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv",
-    "vintage": "ANP fuel-sales CSV retrieved 2026-12-12; data through 2026-10.",
+    "vintage": "ANP fuel-sales CSV retrieved 2026-12-15; data through 2026-10.",
     "product_mapping": "Gasolina C; Querosene de Aviação; Óleo Diesel.",
     "conversion_note": "m³ × 6.28981077 bbl/m³ ÷ days in month ÷ 1,000,000.",
     "caveat": "Sales are not direct final consumption; gasoline and diesel blend composition can change.",
@@ -3846,7 +3846,7 @@
     "measure": "Petroleum-product consumption",
     "source": "Corporación de Reservas Estratégicas de Productos Petrolíferos (CORES)",
     "source_url": "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
-    "vintage": "CORES 2026 workbook 12-11-2026 retrieved 2026-12-01; data through 2026-09.",
+    "vintage": "CORES 2026 workbook 14-12-2026 retrieved 2026-12-01; data through 2026-10.",
     "product_mapping": "Gasolinas; Querosenos; Gasóleos.",
     "conversion_note": "t × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "CORES labels reported values as provisional; historic levels can be revised.",
@@ -4403,23 +4403,23 @@
       },
       {
         "date": "2026-02-01",
-        "gasoline_mbd": 0.15586175875000013,
+        "gasoline_mbd": 0.1558617587500002,
         "jet_fuel_mbd": 0.14197501619999997,
         "diesel_mbd": 0.621173018260714,
-        "gasoline_yoy_mbd": 0.007780314107142916,
+        "gasoline_yoy_mbd": 0.0077803141071429716,
         "jet_fuel_yoy_mbd": 0.0015294939749999348,
         "diesel_yoy_mbd": 0.0026743640892851195,
-        "net_yoy_mbd": 0.01198417217142797
+        "net_yoy_mbd": 0.011984172171428026
       },
       {
         "date": "2026-03-01",
-        "gasoline_mbd": 0.16614457822580656,
-        "jet_fuel_mbd": 0.15712985765806461,
+        "gasoline_mbd": 0.16614457822580658,
+        "jet_fuel_mbd": 0.15712985765806456,
         "diesel_mbd": 0.6156586365387094,
-        "gasoline_yoy_mbd": 0.022201506451612812,
-        "jet_fuel_yoy_mbd": 0.011993320838709798,
+        "gasoline_yoy_mbd": 0.02220150645161284,
+        "jet_fuel_yoy_mbd": 0.011993320838709742,
         "diesel_yoy_mbd": 0.020787831270967727,
-        "net_yoy_mbd": 0.05498265856129034
+        "net_yoy_mbd": 0.05498265856129031
       },
       {
         "date": "2026-04-01",
@@ -4433,13 +4433,13 @@
       },
       {
         "date": "2026-05-01",
-        "gasoline_mbd": 0.1651630448387097,
-        "jet_fuel_mbd": 0.17646095094193537,
-        "diesel_mbd": 0.5518189796322587,
-        "gasoline_yoy_mbd": 0.002749390806451618,
-        "jet_fuel_yoy_mbd": 0.00959930864516123,
-        "diesel_yoy_mbd": -0.05893179297096662,
-        "net_yoy_mbd": -0.046583093519353774
+        "gasoline_mbd": 0.16516697129032254,
+        "jet_fuel_mbd": 0.1764609509419354,
+        "diesel_mbd": 0.5518235531903232,
+        "gasoline_yoy_mbd": 0.002753317258064464,
+        "jet_fuel_yoy_mbd": 0.009599308645161259,
+        "diesel_yoy_mbd": -0.05892721941290213,
+        "net_yoy_mbd": -0.04657459350967641
       },
       {
         "date": "2026-06-01",
@@ -4465,21 +4465,31 @@
         "date": "2026-08-01",
         "gasoline_mbd": 0.19565104499999966,
         "jet_fuel_mbd": 0.20026883750322583,
-        "diesel_mbd": 0.5173027450645161,
+        "diesel_mbd": 0.5173113744193549,
         "gasoline_yoy_mbd": 0.011341928387096412,
         "jet_fuel_yoy_mbd": 0.010262643570967733,
-        "diesel_yoy_mbd": -0.03774614844193558,
-        "net_yoy_mbd": -0.016141576483871434
+        "diesel_yoy_mbd": -0.03773751908709677,
+        "net_yoy_mbd": -0.016132947129032627
       },
       {
         "date": "2026-09-01",
-        "gasoline_mbd": 0.17994246416666665,
+        "gasoline_mbd": 0.17994473083333332,
         "jet_fuel_mbd": 0.1947976839899998,
-        "diesel_mbd": 0.6063698912399996,
-        "gasoline_yoy_mbd": 0.008093878499999985,
+        "diesel_mbd": 0.6063756752399999,
+        "gasoline_yoy_mbd": 0.008096145166666652,
         "jet_fuel_yoy_mbd": 0.011256857429999823,
-        "diesel_yoy_mbd": 0.007449963109999791,
-        "net_yoy_mbd": 0.026800699039999598
+        "diesel_yoy_mbd": 0.007455747110000077,
+        "net_yoy_mbd": 0.02680874970666655
+      },
+      {
+        "date": "2026-10-01",
+        "gasoline_mbd": 0.1746681369354841,
+        "jet_fuel_mbd": 0.18315555537096778,
+        "diesel_mbd": 0.5942996725838711,
+        "gasoline_yoy_mbd": 0.006520736612903616,
+        "jet_fuel_yoy_mbd": 0.003602938974193587,
+        "diesel_yoy_mbd": -0.029088549958064647,
+        "net_yoy_mbd": -0.018964874370967444
       }
     ]
   },
@@ -5100,7 +5110,7 @@
     "measure": "National petroleum-product consumption",
     "source": "Korea National Oil Corporation (KNOC) Petronet",
     "source_url": "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=11&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000",
-    "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-12-12; data through 2026-10.",
+    "vintage": "KNOC Petronet KDCQ0200 retrieved 2026-12-15; data through 2026-10.",
     "product_mapping": "Gasoline; aviation fuel; diesel (official KNOC product categories).",
     "conversion_note": "thousand bbl ÷ days in month ÷ 1,000.",
     "caveat": "Live statistical system values may be revised.",
@@ -5752,7 +5762,7 @@
     "measure": "Products supplied, disposition",
     "source": "Statistics Canada",
     "source_url": "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip",
-    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-12; data through 2026-09.",
+    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-15; data through 2026-09.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "m³ × 6.28981077 bbl/m³ ÷ days in month ÷ 1,000,000.",
     "caveat": "Products supplied is a supply/demand proxy; distillate fuel oil is broader than narrowly defined diesel.",
