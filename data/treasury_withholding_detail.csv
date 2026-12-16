@@ -1,4 +1,16 @@
 record_date,account_type,transaction_type,transaction_catg,transaction_catg_desc,transaction_today_amt,transaction_mtd_amt,transaction_fytd_amt,table_nbr,table_nm,src_line_nbr,record_fiscal_year,record_fiscal_quarter,record_calendar_year,record_calendar_quarter,record_calendar_month,record_calendar_day
+2026-12-14,Treasury General Account (TGA),Deposits,"DHS - Customs Duties, Taxes, and Fees",null,458,3568,57719,II,Deposits and Withdrawals of Operating Cash,14,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Corporate Income,null,20446,35755,62674,II,Deposits and Withdrawals of Operating Cash,36,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Estate and Gift,null,30,799,4039,II,Deposits and Withdrawals of Operating Cash,37,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Federal Unemployment (FUTA),null,1,17,720,II,Deposits and Withdrawals of Operating Cash,38,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,"Taxes - IRS Collected Estate, Gift, misc",null,61,505,2540,II,Deposits and Withdrawals of Operating Cash,39,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Miscellaneous Excise,null,1951,3671,18089,II,Deposits and Withdrawals of Operating Cash,40,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Non Withheld Ind/SECA Electronic,null,1211,7522,56521,II,Deposits and Withdrawals of Operating Cash,41,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Non Withheld Ind/SECA Other,null,182,2463,21665,II,Deposits and Withdrawals of Operating Cash,42,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Railroad Retirement,null,57,277,1448,II,Deposits and Withdrawals of Operating Cash,43,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Deposits,Taxes - Withheld Individual/FICA,null,27812,148226,726024,II,Deposits and Withdrawals of Operating Cash,44,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Withdrawals,Taxes - Business Tax Refunds (EFT),null,0,9213,15623,II,Deposits and Withdrawals of Operating Cash,139,2027,1,2026,4,12,14
+2026-12-14,Treasury General Account (TGA),Withdrawals,Taxes - Individual Tax Refunds (EFT),null,43,4029,29295,II,Deposits and Withdrawals of Operating Cash,140,2027,1,2026,4,12,14
 2026-12-11,Treasury General Account (TGA),Deposits,"DHS - Customs Duties, Taxes, and Fees",null,408,3111,57261,II,Deposits and Withdrawals of Operating Cash,14,2027,1,2026,4,12,11
 2026-12-11,Treasury General Account (TGA),Deposits,Taxes - Corporate Income,null,6351,15309,42228,II,Deposits and Withdrawals of Operating Cash,36,2027,1,2026,4,12,11
 2026-12-11,Treasury General Account (TGA),Deposits,Taxes - Estate and Gift,null,16,769,4009,II,Deposits and Withdrawals of Operating Cash,37,2027,1,2026,4,12,11
