@@ -1,12 +1,12 @@
 {
   "schedule": "Existing GitHub Actions weekday refresh (14:00, 16:00, and 23:30 UTC)",
-  "last_run_at": "2026-12-17T03:46:49.084350+00:00",
+  "last_run_at": "2026-12-17T18:49:49.375722+00:00",
   "countries": {
     "United States": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.eia.gov/dnav/pet/xls/PET_CONS_PSUP_DC_NUS_MBBLPD_M.xls"
@@ -19,8 +19,8 @@
     "India": {
       "status": "ok",
       "latest_month": "2026-11-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://ppac.gov.in/consumption/products-wise",
@@ -34,8 +34,8 @@
     "Brazil": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv",
@@ -49,36 +49,36 @@
     "Japan": {
       "status": "error",
       "latest_month": "2026-07-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
       "last_success_at": null,
       "message": "ValueError: METI workbooks yielded no validated rows: METI workbook has no validated Domestic Sales gasoline/jet fuel/gas oil rows"
     },
     "Mexico": {
       "status": "error",
       "latest_month": "2026-07-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
       "last_success_at": null,
       "message": "RuntimeError: PEMEX RVOLVIN official export parser still requires live historical endpoint verification"
     },
     "United Kingdom": {
       "status": "ok",
-      "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "latest_month": "2026-10-01",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
-        "https://assets.publishing.service.gov.uk/media/6b06ae31c29db7468056bf83/ET_3.13_NOV_26.xlsx"
+        "https://assets.publishing.service.gov.uk/media/6b217620151adcdc01d0c85a/ET_3.13_DEC_26.xlsx"
       ],
-      "vintage": "DESNZ ET 3.13 workbook release date not supplied retrieved 2026-12-01; data through 2026-09.",
-      "validation_note": "DESNZ Month sheet labels Petrol, Jet fuel, White diesel and Red diesel (Gas oil); diesel is white plus red. Final native row 2026-09: 1016.11, 1065.15, 2019.76 kt.",
-      "source_extract_sha256": "179953b6c0a828c7352e2e74d21b29407d56d47c4644721804dc113dee1c7ae6",
-      "last_data_change_at": "2026-11-26T23:21:20.938543+00:00"
+      "vintage": "DESNZ ET 3.13 workbook release date not supplied retrieved 2026-12-01; data through 2026-10.",
+      "validation_note": "DESNZ Month sheet labels Petrol, Jet fuel, White diesel and Red diesel (Gas oil); diesel is white plus red. Final native row 2026-10: 1042.32, 1045.86, 1985.01 kt.",
+      "source_extract_sha256": "922bb100f0cf97413fba767bf92c01d76b095999b7fd28421cb0ab7f6e10ed3e",
+      "last_data_change_at": "2026-12-17T18:49:49.375722+00:00"
     },
     "Spain": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
@@ -97,15 +97,15 @@
     "Australia": {
       "status": "error",
       "latest_month": "2026-06-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
       "last_success_at": null,
       "message": "RuntimeError: Australian Petroleum Statistics official workbook parser still requires live attachment verification"
     },
     "South Korea": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=11&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000"
@@ -118,8 +118,8 @@
     "Canada": {
       "status": "ok",
       "latest_month": "2026-09-01",
-      "last_attempt_at": "2026-12-17T03:46:49.084350+00:00",
-      "last_success_at": "2026-12-17T03:46:49.084350+00:00",
+      "last_attempt_at": "2026-12-17T18:49:49.375722+00:00",
+      "last_success_at": "2026-12-17T18:49:49.375722+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip"
