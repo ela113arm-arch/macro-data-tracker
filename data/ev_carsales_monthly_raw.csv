@@ -7006,21 +7006,36 @@ YYYYMM,Country,Fuel,Value,source_url
 202603,Canada,PluginHybrid,4388.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202603,Canada,BatteryElectric,9609.333333,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202603,Canada,Others,5553.333333,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202604,Canada,Petrol,119304.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202604,Canada,Petrol,119305.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202604,Canada,NonPluginHybrid,28498.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202604,Canada,PluginHybrid,6068.333333,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202604,Canada,BatteryElectric,13256.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202604,Canada,Others,6693.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202605,Canada,Petrol,119304.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202604,Canada,Others,6694.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202605,Canada,Petrol,119305.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202605,Canada,NonPluginHybrid,28498.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202605,Canada,PluginHybrid,6068.333333,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202605,Canada,BatteryElectric,13256.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202605,Canada,Others,6693.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202606,Canada,Petrol,119304.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202605,Canada,Others,6694.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202606,Canada,Petrol,119305.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202606,Canada,NonPluginHybrid,28498.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202606,Canada,PluginHybrid,6068.333333,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202606,Canada,BatteryElectric,13256.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
-202606,Canada,Others,6693.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202606,Canada,Others,6694.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202607,Canada,Petrol,106754.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202607,Canada,NonPluginHybrid,26090.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202607,Canada,PluginHybrid,4782.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202607,Canada,BatteryElectric,18104.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202607,Canada,Others,5984.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202608,Canada,Petrol,106754.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202608,Canada,NonPluginHybrid,26090.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202608,Canada,PluginHybrid,4782.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202608,Canada,BatteryElectric,18104.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202608,Canada,Others,5984.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202609,Canada,Petrol,106754.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202609,Canada,NonPluginHybrid,26090.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202609,Canada,PluginHybrid,4782.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202609,Canada,BatteryElectric,18104.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202609,Canada,Others,5984.666667,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201801,Chile,ICE,35250.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201801,Chile,MildHybrid,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201801,Chile,NonPluginHybrid,68.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
@@ -47795,6 +47810,11 @@ YYYYMM,Country,Fuel,Value,source_url
 202610,South Korea,PluginHybrid,1258.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,South Korea,BatteryElectric,34858.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,South Korea,Hydrogen,353.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,South Korea,ICE,59813.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,South Korea,NonPluginHybrid,53896.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,South Korea,PluginHybrid,1182.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,South Korea,BatteryElectric,28883.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,South Korea,Hydrogen,214.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201412,Spain,Diesel,53810.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201412,Spain,Petrol,24194.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201412,Spain,NonPluginHybrid,499.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
