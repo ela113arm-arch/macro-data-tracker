@@ -5782,7 +5782,7 @@
     "measure": "Products supplied, disposition",
     "source": "Statistics Canada",
     "source_url": "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip",
-    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-24; data through 2026-09.",
+    "vintage": "Statistics Canada table 25-10-0081-01 retrieved 2026-12-24; data through 2026-10.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "m³ × 6.28981077 bbl/m³ ÷ days in month ÷ 1,000,000.",
     "caveat": "Products supplied is a supply/demand proxy; distillate fuel oil is broader than narrowly defined diesel.",
@@ -6416,6 +6416,16 @@
         "jet_fuel_yoy_mbd": 0.006944370410798012,
         "diesel_yoy_mbd": -0.09188784553893004,
         "net_yoy_mbd": -0.06929924812062913
+      },
+      {
+        "date": "2026-10-01",
+        "gasoline_mbd": 0.7321364083934593,
+        "jet_fuel_mbd": 0.16730998096760807,
+        "diesel_mbd": 0.5761434201780542,
+        "gasoline_yoy_mbd": 0.00998517604593585,
+        "jet_fuel_yoy_mbd": 0.015088850242986812,
+        "diesel_yoy_mbd": -0.02474472426054486,
+        "net_yoy_mbd": 0.00032930202837780365
       }
     ]
   }
