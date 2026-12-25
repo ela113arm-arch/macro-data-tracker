@@ -7572,6 +7572,11 @@ YYYYMM,Country,Fuel,Value,source_url
 202610,Chile,NonPluginHybrid,1229.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Chile,PluginHybrid,670.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202610,Chile,BatteryElectric,995.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Chile,ICE,21367.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Chile,MildHybrid,1967.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Chile,NonPluginHybrid,1240.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Chile,PluginHybrid,920.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202611,Chile,BatteryElectric,1300.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201201,China,ICE,982070.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201201,China,PluginHybrid,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201201,China,BatteryElectric,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
@@ -35659,6 +35664,10 @@ YYYYMM,Country,Fuel,Value,source_url
 202611,Nepal,NonPluginHybrid,12.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202611,Nepal,PluginHybrid,15.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 202611,Nepal,BatteryElectric,2412.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202612,Nepal,ICE,606.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202612,Nepal,NonPluginHybrid,18.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202612,Nepal,PluginHybrid,23.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
+202612,Nepal,BatteryElectric,2394.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201701,Nepal Comtrade,ICE,2109.906,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201701,Nepal Comtrade,NonPluginHybrid,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
 201701,Nepal Comtrade,PluginHybrid,0.0,https://robbieandrew.github.io/carsales/data/all_carsales_monthly.csv
