@@ -1,0 +1,393 @@
+{
+  "checked_at_utc": "2026-12-31T17:18:04.041093+00:00",
+  "series": {
+    "NG.NW2_EPG0_SWO_R48_BCF.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-18"
+    },
+    "PET.MCREXUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MCRFPUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MCRIMUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MCRRIUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MCRSCUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MCRUA_NUS_2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MDIEXUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MDIIMUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MDIRPUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MDISCUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MDIUPUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MKJEXUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MKJIMUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MKJRPUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MKJSCUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.MKJUPUS2.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-09"
+    },
+    "PET.WCESTP11.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCESTP21.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCESTP31.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCESTP41.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCESTP51.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCESTUS1.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCREXP12.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCREXP22.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCREXP32.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCREXP52.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCREXUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRFPP32.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRFPP42.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRFPP52.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRFPUS2.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRIMP12.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRIMP22.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRIMP32.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRIMP42.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRIMP52.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WCRIMUS2.weekly": {
+      "source": "api",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIP12.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIP22.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIP32.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIP42.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIP52.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCRRIUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WCSSTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDIEXUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDIIMUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDIRPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTP11.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTP21.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTP31.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTP41.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTP51.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDISTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WDIUPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGFRPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGFUPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTEXUS2.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WGTIMUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTP11.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTP21.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTP31.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTP41.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTP51.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WGTSTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJEXUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJIMUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJRPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTP11.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTP21.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTP31.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTP41.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTP51.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJSTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WKJUPUS2.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WPREXUS2.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WPRIMUS2.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WPRRPUS2.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WPRSTP11.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WPRSTP21.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WPRSTP31.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WPRSTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WPRUPUS2.weekly": {
+      "source": "unavailable",
+      "latest": null
+    },
+    "PET.WRESTP11.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WRESTP21.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WRESTP31.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WRESTP41.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WRESTP51.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WRESTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.WTESTUS1.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "PET.W_EPL0XP_SAE_NUS_MBBL.weekly": {
+      "source": "public_bulk",
+      "latest": "2026-12-25"
+    },
+    "STEO.DUCSAP.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    },
+    "STEO.DUCSBK.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    },
+    "STEO.DUCSEF.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    },
+    "STEO.DUCSHA.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    },
+    "STEO.DUCSPM.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    },
+    "STEO.DUCSR48.monthly": {
+      "source": "public_bulk",
+      "latest": "2026-11"
+    }
+  }
+}
