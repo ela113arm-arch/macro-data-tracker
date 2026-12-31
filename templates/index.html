@@ -6275,6 +6275,12 @@
             try {
                 const res = await fetch('/api/energy/modeling/summary');
                 const data = await res.json();
+                if (data.status === 'unavailable') {
+                    valueEl.textContent = '--';
+                    valueEl.className = 'stat-value';
+                    metaEl.textContent = data.reason || 'Model inputs unavailable';
+                    return;
+                }
                 if (data.status === 'building' || !data.current_signal) {
                     metaEl.textContent = 'Model computing - updates automatically';
                     if (attempt < 30) setTimeout(() => loadBrentSignal(attempt + 1), 10000);
