@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import time
+import sys
 from io import StringIO
 from pathlib import Path
 
@@ -33,6 +34,8 @@ except ImportError:  # price overlay is optional
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
+sys.path.insert(0,str(REPO_ROOT))
+from eia_safe import preserve_history, atomic_csv
 
 CFTC_DISAGG_FUTURES_ONLY_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"
 WTI_CFTC_CONTRACT_CODE = "067651"
@@ -212,7 +215,7 @@ def add_price_overlay(cot: pd.DataFrame) -> pd.DataFrame:
             prices = hist[["Close"]].copy()
             prices.index = pd.to_datetime(prices.index).tz_localize(None).normalize()
             aligned = prices.reindex(pd.date_range(prices.index.min(), prices.index.max(), freq="D")).ffill()
-            out[column] = out["date"].map(aligned["Close"])
+            out[column] = out["date"].map(aligned["Close"]).combine_first(out.get(column, pd.Series(index=out.index,dtype=float)))
             out[f"{column.replace('_close', '')}_ww"] = out[column].diff()
         except Exception as exc:
             print(f"Price overlay {symbol}: failed: {exc}")
@@ -229,7 +232,7 @@ def safe_series(frame: pd.DataFrame, column: str) -> pd.Series:
 
 
 def add_combined_metrics(cot: pd.DataFrame) -> pd.DataFrame:
-    """Add combined Brent + WTI long, short, and net columns even if one source fails."""
+    """Add combined Brent + WTI long, short, and net columns only for exact-date pairs."""
     out = cot.copy()
     for leg in ["long", "short", "net"]:
         out[f"COMBINED_mm_{leg}"] = pd.concat(
@@ -238,7 +241,7 @@ def add_combined_metrics(cot: pd.DataFrame) -> pd.DataFrame:
                 safe_series(out, f"BRENT_ICE_mm_{leg}"),
             ],
             axis=1,
-        ).sum(axis=1, min_count=1)
+        ).sum(axis=1, min_count=2)
     return out
 
 
@@ -250,7 +253,9 @@ def add_weekly_changes(cot: pd.DataFrame) -> pd.DataFrame:
         if col.endswith(("_mm_long", "_mm_short", "_mm_net"))
     ]
     for col in position_cols:
-        out[f"{col}_ww"] = pd.to_numeric(out[col], errors="coerce").diff()
+        values = pd.to_numeric(out[col], errors="coerce").dropna()
+        dates = pd.to_datetime(out.loc[values.index,"date"])
+        out[f"{col}_ww"] = values.diff().where(dates.diff().dt.days.between(1,7))
     return out
 
 
@@ -260,7 +265,11 @@ def build_cot_long_short(start: str, output: Path) -> pd.DataFrame:
     end_date = pd.Timestamp.now().normalize()
 
     print("Fetching WTI CME COT managed-money long/short...")
-    wti = fetch_wti_cme(start_date)
+    try:
+        wti = fetch_wti_cme(start_date)
+    except Exception as exc:
+        print(f"WTI CME unavailable: {type(exc).__name__}")
+        wti = pd.DataFrame(columns=["date"])
     print(f"WTI CME: {len(wti)} observations")
 
     print("Fetching ICE Brent COT managed-money long/short...")
@@ -271,6 +280,7 @@ def build_cot_long_short(start: str, output: Path) -> pd.DataFrame:
         raise RuntimeError("No COT data fetched from CFTC or ICE")
 
     cot = pd.merge(wti, brent, on="date", how="outer").sort_values("date").reset_index(drop=True)
+    cot = preserve_history(cot, output, ["date"]).sort_values("date")
     cot = add_combined_metrics(cot)
     cot = add_weekly_changes(cot)
     cot = add_price_overlay(cot)
@@ -282,7 +292,7 @@ def build_cot_long_short(start: str, output: Path) -> pd.DataFrame:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     cot["date"] = cot["date"].dt.strftime("%Y-%m-%d")
-    cot.to_csv(output, index=False)
+    atomic_csv(cot, output)
     print(f"Saved {len(cot)} rows to {output}")
     return cot
 
@@ -305,3 +315,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
