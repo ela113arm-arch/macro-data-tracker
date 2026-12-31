@@ -46,9 +46,9 @@ def fetch_united_states(session, today=None):
         by_product = {}
         for product, key in keys.items():
             by_product[product] = {
-                iso_month(row["period"] + "-01"): row["value"]
+                row["period"] + "-01": row["value"]
                 for row in bulk_rows("PET", key, "monthly", "Thousand Barrels per Day")
-                if iso_month(row["period"] + "-01") >= START
+                if row["period"] >= START[:7]
             }
         dates = set.union(*(set(values) for values in by_product.values()))
         if not dates or any(dates != set(values) for values in by_product.values()):
@@ -144,3 +144,4 @@ def fetch_canada(session, today=None):
         "vintage": f"Statistics Canada table 25-10-0081-01 retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
         "validation_note": f"Canada / Products supplied, disposition / three mapped products; final row {latest} checked after CSV pivot.",
     }
+
