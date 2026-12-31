@@ -1119,10 +1119,29 @@ def get_energy_exploration():
     })
 
 
+def cot_model_data_gap():
+    """Don't silently impute missing Brent positioning as a current forecast."""
+    cot = prepare_date_frame(read_dataframe('cot_wti_brent_merged.csv'))
+    if not {'WTI_CME_mm_net', 'BRENT_ICE_mm_net'}.issubset(cot.columns):
+        return 'WTI/Brent positioning unavailable'
+    wti = cot.loc[cot['WTI_CME_mm_net'].notna(), 'date']
+    paired = cot.loc[cot['WTI_CME_mm_net'].notna() & cot['BRENT_ICE_mm_net'].notna(), 'date']
+    if wti.empty or paired.empty:
+        return 'WTI/Brent positioning unavailable'
+    if (wti.max() - paired.max()).days > 14:
+        return f"Brent positioning stale (last paired {paired.max():%Y-%m-%d})"
+    return None
+
+
 @app.route('/api/energy/modeling')
 @safe_endpoint
 def get_energy_modeling():
     """Comprehensive forward-looking Brent modeling dashboard payload."""
+    gap = cot_model_data_gap()
+    if gap:
+        response = jsonify({'error':gap})
+        response.status_code = 503
+        return response
     refresh = request.args.get('refresh') == '1'
     signature = modeling_data_signature()
     if (
@@ -1786,6 +1805,9 @@ def get_energy_modeling():
 @safe_endpoint
 def get_energy_modeling_summary():
     """Lightweight Brent model signal for embedding. Never blocks on a model build."""
+    gap = cot_model_data_gap()
+    if gap:
+        return {'status':'unavailable', 'reason':gap}
     signature = modeling_data_signature()
     payload = None
     fresh = False
