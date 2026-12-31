@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-12-31T20:47:26.006398+00:00",
+  "checked_at_utc": "2026-12-31T21:48:09.779119+00:00",
   "series": {
     "NG.NW2_EPG0_SWO_R48_BCF.weekly": {
       "source": "public_bulk",
@@ -70,11 +70,11 @@
       "latest": "2026-09"
     },
     "PET.WCESTP11.weekly": {
-      "source": "api",
+      "source": "public_bulk",
       "latest": "2026-12-25"
     },
     "PET.WCESTP21.weekly": {
-      "source": "api",
+      "source": "public_bulk",
       "latest": "2026-12-25"
     },
     "PET.WCESTP31.weekly": {
@@ -150,7 +150,7 @@
       "latest": null
     },
     "PET.WCRIMUS2.weekly": {
-      "source": "api",
+      "source": "public_bulk",
       "latest": "2026-12-25"
     },
     "PET.WCRRIP12.weekly": {
