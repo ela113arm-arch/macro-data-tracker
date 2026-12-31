@@ -36,6 +36,37 @@ def _response(session, url):
 
 
 def fetch_united_states(session, today=None):
+    try:
+        return _fetch_eia_workbook(session, today)
+    except Exception as exc:
+        # Public EIA archive contains the same exact source keys and units.
+        # Never substitute different product definitions or publish a partial month.
+        from eia_safe import bulk_rows
+        keys = {"gasoline":"MGFUPUS2", "jet_fuel":"MKJUPUS2", "diesel":"MDIUPUS2"}
+        by_product = {}
+        for product, key in keys.items():
+            by_product[product] = {
+                iso_month(row["period"] + "-01"): row["value"]
+                for row in bulk_rows("PET", key, "monthly", "Thousand Barrels per Day")
+                if iso_month(row["period"] + "-01") >= START
+            }
+        dates = set.union(*(set(values) for values in by_product.values()))
+        if not dates or any(dates != set(values) for values in by_product.values()):
+            raise ValueError("EIA public archive has incomplete gasoline/jet/distillate coverage") from exc
+        rows = validate_rows([
+            {"date":period, **{product:values[period] for product,values in by_product.items()}}
+            for period in sorted(dates)
+        ], "thousand b/d")
+        latest = rows[-1]["date"][:7]
+        return {
+            "rows":rows, "native_unit":"thousand b/d",
+            "source_urls":["https://www.eia.gov/opendata/bulk/PET.zip"],
+            "vintage":f"EIA public PET bulk retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
+            "validation_note":f"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly source IDs, matching complete periods and units; final row {latest}.",
+        }
+
+
+def _fetch_eia_workbook(session, today=None):
     response = _response(session, EIA_URL)
     workbook = pd.ExcelFile(io.BytesIO(response.content))
     raw = pd.read_excel(workbook, sheet_name="Data 1", header=None)
