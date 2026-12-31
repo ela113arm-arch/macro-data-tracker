@@ -37,6 +37,9 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Test EIA data retention and fallback
+        run: python -m unittest discover -s tests -p test_eia_safe.py
+
       - name: Fetch macro, energy, EV, and upstream activity data
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
