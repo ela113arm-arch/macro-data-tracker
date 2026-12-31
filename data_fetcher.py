@@ -15,6 +15,8 @@ from html import unescape
 import yfinance as yf
 import urllib3
 import numpy as np
+from eia_safe import (series_rows, inventory_key, PSM_KEYS, preserve_history,
+                      atomic_csv, coherent_duc, paired_cot, read_history, write_eia_status)
 
 # Load API keys - try config file first, then environment variables
 try:
@@ -232,127 +234,25 @@ def fetch_bea_ita_series(indicator, start_year=2015):
 
 
 def fetch_eia_weekly_stocks(product_code, area_code, start_date='2015-01-01'):
-    """Fetch weekly petroleum stocks from EIA API v2 using product/duoarea facets"""
-    all_data = []
-    offset = 0
-    length = 5000  # Max allowed by API
-
-    while True:
-        params = {
-            'api_key': API_KEYS['EIA'],
-            'frequency': 'weekly',
-            'data[0]': 'value',
-            'facets[product][]': product_code,
-            'facets[duoarea][]': area_code,
-            'start': start_date,
-            'sort[0][column]': 'period',
-            'sort[0][direction]': 'asc',
-            'offset': offset,
-            'length': length
-        }
-
-        response = requests.get(EIA_URL, params=params)
-        data = response.json()
-
-        if 'response' in data and 'data' in data['response']:
-            rows = data['response']['data']
-            if not rows:
-                break
-            all_data.extend(rows)
-            if len(rows) < length:
-                break
-            offset += length
-        else:
-            break
-
-    return all_data
-
+    return series_rows(EIA_URL, {
+        'api_key': API_KEYS['EIA'], 'frequency':'weekly','data[0]':'value',
+        'facets[product][]':product_code,'facets[duoarea][]':area_code,
+        'start':start_date,'sort[0][column]':'period','sort[0][direction]':'asc','length':5000,
+    }, key=inventory_key(product_code,area_code), units='Thousand Barrels')
 
 def fetch_eia_weekly_by_series(series_id, start_date='2015-01-01'):
-    """Fetch weekly petroleum stocks from EIA API v2 using series ID"""
-    all_data = []
-    offset = 0
-    length = 5000
-
-    while True:
-        params = {
-            'api_key': API_KEYS['EIA'],
-            'frequency': 'weekly',
-            'data[0]': 'value',
-            'facets[series][]': series_id,
-            'start': start_date,
-            'sort[0][column]': 'period',
-            'sort[0][direction]': 'asc',
-            'offset': offset,
-            'length': length
-        }
-
-        response = requests.get(EIA_URL, params=params)
-        data = response.json()
-
-        if 'response' in data and 'data' in data['response']:
-            rows = data['response']['data']
-            if not rows:
-                break
-            all_data.extend(rows)
-            if len(rows) < length:
-                break
-            offset += length
-        else:
-            break
-
-    return all_data
-
+    return series_rows(EIA_URL, {
+        'api_key':API_KEYS['EIA'],'frequency':'weekly','data[0]':'value',
+        'facets[series][]':series_id,'start':start_date,
+        'sort[0][column]':'period','sort[0][direction]':'asc','length':5000,
+    }, key=series_id,units='Thousand Barrels')
 
 def fetch_eia_psm(product_code, process_code, area_code='NUS', start_date='2015-01-01'):
-    """Fetch monthly supply/disposition data from EIA PSM"""
-    all_data = []
-    offset = 0
-    length = 5000
-    max_retries = 3
-
-    while True:
-        params = {
-            'api_key': API_KEYS['EIA'],
-            'frequency': 'monthly',
-            'data[0]': 'value',
-            'facets[product][]': product_code,
-            'facets[process][]': process_code,
-            'facets[duoarea][]': area_code,
-            'start': start_date,
-            'sort[0][column]': 'period',
-            'sort[0][direction]': 'asc',
-            'offset': offset,
-            'length': length
-        }
-
-        for attempt in range(max_retries):
-            try:
-                response = requests.get(EIA_PSM_URL, params=params, timeout=30)
-                data = response.json()
-                break
-            except Exception as e:
-                if attempt < max_retries - 1:
-                    time.sleep(2)
-                else:
-                    print(f"    Warning: Failed after {max_retries} attempts")
-                    return all_data
-
-        if 'response' in data and 'data' in data['response']:
-            rows = data['response']['data']
-            if not rows:
-                break
-            all_data.extend(rows)
-            if len(rows) < length:
-                break
-            offset += length
-        else:
-            break
-
-        time.sleep(0.5)  # Rate limit delay
-
-    return all_data
-
+    return series_rows(EIA_PSM_URL, {
+        'api_key':API_KEYS['EIA'],'frequency':'monthly','data[0]':'value',
+        'facets[product][]':product_code,'facets[process][]':process_code,'facets[duoarea][]':area_code,
+        'start':start_date,'sort[0][column]':'period','sort[0][direction]':'asc','length':5000,
+    }, key=PSM_KEYS.get((product_code,process_code)) if area_code=='NUS' else None)
 
 def fetch_fred_series(series_id, start_date='2015-01-01'):
     """Fetch a single series from FRED"""
@@ -730,14 +630,14 @@ def fetch_petroleum_inventories():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'petroleum_inventories.csv', ['date']).sort_values('date')
 
     # Add time metadata columns
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
     df['week'] = df['date'].dt.isocalendar().week
 
-    df.to_csv(DATA_DIR / 'petroleum_inventories.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'petroleum_inventories.csv')
     print(f"  Saved {len(df)} rows to petroleum_inventories.csv")
 
     # Save metadata
@@ -823,13 +723,13 @@ def fetch_supply_demand():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'supply_demand.csv', ['date']).sort_values('date')
 
     # Add time metadata
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
-    df.to_csv(DATA_DIR / 'supply_demand.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'supply_demand.csv')
     print(f"  Saved {len(df)} rows to supply_demand.csv")
 
     return df
@@ -926,19 +826,11 @@ def fetch_weekly_balance():
                 'length': 20,
             }
 
-            try:
-                response = requests.get(url, params=params, timeout=30)
-                data = response.json()
-                if 'response' in data and 'data' in data['response']:
-                    for row in data['response']['data']:
-                        period = row.get('period', '')
-                        value = row.get('value')
-                        if period and value is not None:
-                            if period not in product_data:
-                                product_data[period] = {'period': period, 'product': product_key}
-                            product_data[period][component] = float(value) / 1000  # Convert to MMbpd
-            except Exception as e:
-                print(f"    Warning: Failed to fetch {component}: {e}")
+            for row in series_rows(url, params, key=series_id):
+                period = row.get('period', '')
+                value = row.get('value')
+                if period and value is not None:
+                    product_data.setdefault(period, {'period': period, 'product': product_key})[component] = float(value) / 1000
 
             time.sleep(0.2)
 
@@ -958,28 +850,17 @@ def fetch_weekly_balance():
         'length': 20,
     }
 
-    try:
-        response = requests.get(url, params=params, timeout=30)
-        data = response.json()
-        spr_data = {}
-        if 'response' in data and 'data' in data['response']:
-            for row in data['response']['data']:
-                period = row.get('period', '')
-                value = row.get('value')
-                if period and value is not None:
-                    spr_data[period] = float(value)
-
-        # Add SPR change to crude_US rows
-        sorted_periods = sorted(spr_data.keys())
-        for i, period in enumerate(sorted_periods):
-            for row in all_rows:
-                if row['period'] == period and row['product'] == 'crude_US':
-                    row['spr_stocks'] = spr_data[period]
-                    if i > 0:
-                        prev_period = sorted_periods[i-1]
-                        row['spr_change'] = (spr_data[period] - spr_data[prev_period]) / 7 / 1000
-    except Exception as e:
-        print(f"    Warning: Failed to fetch SPR: {e}")
+    spr_data = {row['period']:float(row['value']) for row in
+                series_rows(url, params, key=SPR_SERIES, units='Thousand Barrels')
+                if row.get('value') is not None}
+    # Add an SPR observation even if every other crude field was unavailable.
+    crude_rows = {row['period']:row for row in all_rows if row['product']=='crude_US'}
+    for period, value in spr_data.items():
+        if period not in crude_rows:
+            row = {'period':period, 'product':'crude_US'}
+            all_rows.append(row)
+            crude_rows[period] = row
+        crude_rows[period]['spr_stocks'] = value
 
     if not all_rows:
         print("  Warning: No weekly balance data retrieved")
@@ -987,9 +868,16 @@ def fetch_weekly_balance():
 
     df = pd.DataFrame(all_rows)
     df['period'] = pd.to_datetime(df['period'])
+    df = preserve_history(df, DATA_DIR / 'weekly_balance.csv', ['period','product'])
     df = df.sort_values(['product', 'period'], ascending=[True, False])
+    if 'spr_stocks' in df:
+        crude = df.loc[df['product']=='crude_US'].sort_values('period')
+        valid = crude['period'].diff().dt.days.eq(7)
+        df.loc[crude.index, 'spr_change'] = (crude['spr_stocks'].diff()/7000).where(valid).combine_first(crude.get('spr_change', pd.Series(index=crude.index,dtype=float)))
+    for column in ('production','imports','exports','refinery_input','refinery_output','product_supplied','spr_stocks','spr_change'):
+        if column not in df: df[column] = np.nan
 
-    df.to_csv(DATA_DIR / 'weekly_balance.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'weekly_balance.csv')
     print(f"  Saved {len(df)} rows to weekly_balance.csv")
 
     return df
@@ -1148,23 +1036,10 @@ def fetch_refinery_runs():
             'sort[0][direction]': 'desc',
             'length': 5000
         }
-        try:
-            resp = requests.get(url, params=params, timeout=30)
-            if resp.status_code == 200:
-                data = resp.json().get('response', {}).get('data', [])
-                for row in data:
-                    period = row.get('period')
-                    value = row.get('value')
-                    if period and value is not None:
-                        if period not in all_data:
-                            all_data[period] = {}
-                        try:
-                            all_data[period][name] = float(value)
-                        except (ValueError, TypeError):
-                            pass
-                print(f"  {name}: {len(data)} records")
-        except Exception as e:
-            print(f"  Error fetching {name}: {e}")
+        rows = series_rows(url, params, key=series_id)
+        for row in rows:
+            if row.get('period') and row.get('value') is not None:
+                all_data.setdefault(row['period'], {})[name] = float(row['value'])
 
     if not all_data:
         print("  No refinery data fetched")
@@ -1178,11 +1053,11 @@ def fetch_refinery_runs():
 
     df = pd.DataFrame(rows)
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'refinery_runs.csv', ['date']).sort_values('date')
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
-    df.to_csv(DATA_DIR / 'refinery_runs.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'refinery_runs.csv')
     print(f"  Saved {len(df)} rows to refinery_runs.csv")
     return df
 
@@ -1398,31 +1273,7 @@ def fetch_total_inv_eia_fair_value():
     print("Fetching Total Inventory EIA WTI fair value data...")
 
     # 1. EIA WTESTUS1: U.S. ending stocks excluding SPR of crude oil and petroleum products.
-    stock_rows = []
-    offset = 0
-    length = 5000
-    while True:
-        params = {
-            'api_key': API_KEYS.get('EIA', ''),
-            'frequency': 'weekly',
-            'data[0]': 'value',
-            'facets[series][]': 'WTESTUS1',
-            'start': '2011-01-01',
-            'sort[0][column]': 'period',
-            'sort[0][direction]': 'asc',
-            'offset': offset,
-            'length': length,
-        }
-        response = requests.get(EIA_URL, params=params, timeout=45)
-        response.raise_for_status()
-        batch = response.json().get('response', {}).get('data', [])
-        if not batch:
-            break
-        stock_rows.extend(batch)
-        if len(batch) < length:
-            break
-        offset += length
-
+    stock_rows = fetch_eia_weekly_by_series('WTESTUS1', '2011-01-01')
     if not stock_rows:
         print("  Warning: no EIA WTESTUS1 data retrieved")
         return pd.DataFrame()
@@ -1432,7 +1283,8 @@ def fetch_total_inv_eia_fair_value():
         'date': pd.to_datetime(total_stocks['period']),
         'value_mmbbl': pd.to_numeric(total_stocks['value'], errors='coerce') / 1000.0,
     }).dropna().sort_values('date')
-    total_stocks.to_csv(DATA_DIR / 'eia_total_stocks.csv', index=False)
+    total_stocks = preserve_history(total_stocks, DATA_DIR / 'eia_total_stocks.csv', ['date']).sort_values('date')
+    atomic_csv(total_stocks, DATA_DIR / 'eia_total_stocks.csv')
 
     # 2. Yahoo Finance CL=F daily front-month close.
     wti_hist = yf.Ticker('CL=F').history(start='2011-01-01', interval='1d', auto_adjust=False)
@@ -1960,39 +1812,11 @@ def fetch_natgas_inventories():
     # EIA Natural Gas Weekly Storage - use series facet for US total
     url = 'https://api.eia.gov/v2/natural-gas/stor/wkly/data/'
 
-    all_data = []
-    offset = 0
-    length = 5000
-
-    while True:
-        params = {
-            'api_key': API_KEYS.get('EIA', ''),
-            'frequency': 'weekly',
-            'data[0]': 'value',
-            'facets[series][]': 'NW2_EPG0_SWO_R48_BCF',  # Lower 48 Working Gas Total
-            'sort[0][column]': 'period',
-            'sort[0][direction]': 'asc',
-            'offset': offset,
-            'length': length
-        }
-
-        try:
-            response = requests.get(url, params=params, timeout=30)
-            data = response.json()
-
-            if 'response' in data and 'data' in data['response']:
-                rows = data['response']['data']
-                if not rows:
-                    break
-                all_data.extend(rows)
-                if len(rows) < length:
-                    break
-                offset += length
-            else:
-                break
-        except Exception as e:
-            print(f"  Error fetching nat gas data: {e}")
-            break
+    all_data = series_rows(url, {
+        'api_key':API_KEYS.get('EIA',''),'frequency':'weekly','data[0]':'value',
+        'facets[series][]':'NW2_EPG0_SWO_R48_BCF',
+        'sort[0][column]':'period','sort[0][direction]':'asc','length':5000,
+    }, group='NG', key='NW2_EPG0_SWO_R48_BCF', units='Billion Cubic Feet')
 
     if not all_data:
         print("  Warning: No natural gas data retrieved")
@@ -2011,7 +1835,7 @@ def fetch_natgas_inventories():
 
     df = pd.DataFrame(list(processed.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'natgas_inventories.csv', ['date']).sort_values('date')
 
     # Add time columns for seasonal analysis
     df['year'] = df['date'].dt.year
@@ -2021,7 +1845,7 @@ def fetch_natgas_inventories():
     # Calculate week-over-week change
     df['storage_change'] = df['storage_bcf'].diff()
 
-    df.to_csv(DATA_DIR / 'natgas_inventories.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'natgas_inventories.csv')
     print(f"  Saved {len(df)} rows to natgas_inventories.csv")
     return df
 
@@ -2051,28 +1875,10 @@ def fetch_crude_production():
             'length': 120  # Get ~10 years of monthly data
         }
 
-        try:
-            response = requests.get(url, params=params, timeout=30)
-            data = response.json()
-
-            if 'response' in data and 'data' in data['response']:
-                rows = data['response']['data']
-                print(f"  {series_id}: {len(rows)} observations")
-
-                for row in rows:
-                    period = row.get('period', '')
-                    value = row.get('value')
-                    if period and value is not None:
-                        if period not in all_data:
-                            all_data[period] = {'date': period}
-                        try:
-                            all_data[period][col_name] = float(value)
-                        except (ValueError, TypeError):
-                            pass
-            else:
-                print(f"  Warning: No data for {series_id}")
-        except Exception as e:
-            print(f"  Error fetching {series_id}: {e}")
+        rows = series_rows(url, params, key=series_id)
+        for row in rows:
+            if row.get('period') and row.get('value') is not None:
+                all_data.setdefault(row['period'], {'date':row['period']})[col_name] = float(row['value'])
 
     if not all_data:
         print("  Warning: No crude production data retrieved")
@@ -2080,7 +1886,7 @@ def fetch_crude_production():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'crude_production.csv', ['date']).sort_values('date')
 
     # Convert from kb/d to MMbpd (divide by 1000)
     if 'production_kbd' in df.columns:
@@ -2100,7 +1906,7 @@ def fetch_crude_production():
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
-    df.to_csv(DATA_DIR / 'crude_production.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'crude_production.csv')
     print(f"  Saved {len(df)} rows to crude_production.csv")
     return df
 
@@ -2232,7 +2038,8 @@ def fetch_days_of_supply():
             df[f'{product}_days_5yr_avg'] = df['week'].map(five_yr_avg)
             df[f'{product}_days_vs_avg'] = df[days_col] - df[f'{product}_days_5yr_avg']
 
-    df.to_csv(DATA_DIR / 'days_of_supply.csv', index=False)
+    df = preserve_history(df, DATA_DIR / 'days_of_supply.csv', ['date']).sort_values('date')
+    atomic_csv(df, DATA_DIR / 'days_of_supply.csv')
     print(f"  Saved {len(df)} rows to days_of_supply.csv")
     return df
 
@@ -2329,6 +2136,7 @@ def fetch_rig_count():
     all_data = {}
     try:
         response = requests.get(url, params=params, timeout=30)
+        response.raise_for_status()
         data = response.json()
 
         if 'response' in data and 'data' in data['response']:
@@ -2350,7 +2158,7 @@ def fetch_rig_count():
                     elif product == 'ENG':  # Natural Gas
                         all_data[period]['gas_rigs'] = float(value)
     except Exception as e:
-        print(f"  Error fetching rig count: {e}")
+        print(f"  Error fetching rig count: {type(e).__name__}")
 
     if not all_data:
         print("  No rig count data fetched")
@@ -2358,11 +2166,11 @@ def fetch_rig_count():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'rig_count.csv', ['date']).sort_values('date')
 
     # Calculate total rigs
     if 'oil_rigs' in df.columns and 'gas_rigs' in df.columns:
-        df['total_rigs'] = df['oil_rigs'].fillna(0) + df['gas_rigs'].fillna(0)
+        df['total_rigs'] = df['oil_rigs'] + df['gas_rigs']
 
     # Calculate changes
     for col in ['oil_rigs', 'gas_rigs', 'total_rigs']:
@@ -2373,7 +2181,7 @@ def fetch_rig_count():
     df['year'] = df['date'].dt.year
     df['week'] = df['date'].dt.isocalendar().week
 
-    df.to_csv(DATA_DIR / 'rig_count.csv', index=False)
+    atomic_csv(df, DATA_DIR / 'rig_count.csv')
     print(f"  Saved {len(df)} rows to rig_count.csv")
     return df
 
@@ -2505,59 +2313,35 @@ def extract_eia_rows(payload, series_id):
 
 def fetch_eia_duc_wells():
     print("  Fetching EIA STEO DUC wells...")
-    if not API_KEYS.get('EIA'):
-        print("    Missing EIA_API_KEY; DUC wells will be omitted")
-        return pd.DataFrame()
-
-    duc_frames = []
+    from eia_safe import bulk_rows
+    frames=[]
+    # Prefer live API only if all six regions are complete; otherwise use one
+    # coherent official bulk vintage, or keep prior verified DUCs.
     for series_id, column in UPSTREAM_DUC_SERIES.items():
-        try:
-            response = requests.get(
-                'https://api.eia.gov/v2/steo/data/',
-                params={
-                    'api_key': API_KEYS.get('EIA', ''),
-                    'frequency': 'monthly',
-                    'data[0]': 'value',
-                    'facets[seriesId][]': series_id,
-                    'start': UPSTREAM_START_DATE.strftime('%Y-%m'),
-                    'sort[0][column]': 'period',
-                    'sort[0][direction]': 'asc',
-                    'length': 160,
-                },
-                timeout=30
-            )
-            rows = extract_eia_rows(response.json(), series_id)
-            if not rows:
-                continue
-
-            frame = pd.DataFrame(rows)
-            if 'period' not in frame.columns or 'value' not in frame.columns:
-                print(f"    {series_id}: missing period/value columns")
-                continue
-
-            frame['date'] = pd.to_datetime(frame['period'], errors='coerce')
-            frame[column] = pd.to_numeric(frame['value'], errors='coerce')
-            frame = frame[['date', column]].dropna(subset=['date'])
-            frame = frame.drop_duplicates('date').sort_values('date')
-            if not frame.empty:
-                duc_frames.append(frame)
-                print(f"    {series_id}: {len(frame)} rows")
-        except Exception as exc:
-            print(f"    {series_id} error: {exc}")
-        time.sleep(0.2)
-
-    if not duc_frames:
-        print("    No DUC data fetched")
-        return pd.DataFrame()
-
-    merged = duc_frames[0]
-    for frame in duc_frames[1:]:
-        merged = merged.merge(frame, on='date', how='outer')
-    merged = merged.sort_values('date')
-    duc_columns = [col for col in UPSTREAM_DUC_SERIES.values() if col in merged.columns]
-    merged['duc_wells'] = merged[duc_columns].sum(axis=1, min_count=1)
-    return merged
-
+        rows=series_rows('https://api.eia.gov/v2/steo/data/', {
+            'api_key':API_KEYS.get('EIA',''), 'frequency':'monthly','data[0]':'value',
+            'facets[seriesId][]':series_id,'start':UPSTREAM_START_DATE.strftime('%Y-%m'),
+            'sort[0][column]':'period','sort[0][direction]':'asc','length':5000,
+        }, group='STEO', key=None, units='Wells')
+        if not rows:
+            frames=[]
+            break
+        frames.append(pd.DataFrame(rows).rename(columns={'period':'date','value':column})[['date',column]])
+    if len(frames)!=len(UPSTREAM_DUC_SERIES):
+        frames=[]
+        for series_id,column in UPSTREAM_DUC_SERIES.items():
+            rows=bulk_rows('STEO',series_id,'monthly','Wells')
+            if not rows: return pd.DataFrame()
+            frames.append(pd.DataFrame(rows).rename(columns={'period':'date','value':column})[['date',column]])
+    merged=frames[0]
+    for frame in frames[1:]:
+        merged=merged.merge(frame,on='date',how='outer',validate='one_to_one')
+    merged['date']=pd.to_datetime(merged['date'],errors='coerce')
+    cols=list(UPSTREAM_DUC_SERIES.values())
+    merged[cols]=merged[cols].apply(pd.to_numeric,errors='coerce')
+    merged=merged.dropna(subset=['date']+cols)
+    merged=merged[(merged[cols]>=0).all(axis=1)]
+    return coherent_duc(merged,cols).sort_values('date')
 
 def fetch_wti_weekly_close():
     print("  Downloading WTI weekly close from Yahoo Finance...")
@@ -2618,6 +2402,14 @@ def fetch_upstream_activity():
     merged = merged.sort_values('date')
     merged = merged[merged['date'] >= UPSTREAM_START_DATE]
 
+    old = read_history(DATA_DIR / 'upstream_activity.csv', ['date'])
+    duc_columns = list(UPSTREAM_DUC_SERIES.values())
+    if not old.empty:
+        old = coherent_duc(old, duc_columns)
+        old.loc[old['duc_wells'].isna(), duc_columns] = np.nan
+    from eia_safe import combine_history
+    merged = combine_history(merged, old, ['date']).sort_values('date')
+    merged = coherent_duc(merged, duc_columns)
     add_normalized_column(merged, 'frac_spreads_ma4', 'frac_spreads_index')
     add_normalized_column(merged, 'oil_rigs_ma4', 'oil_rigs_index')
     add_normalized_column(merged, 'duc_wells', 'duc_wells_index')
@@ -2627,7 +2419,7 @@ def fetch_upstream_activity():
     merged['date'] = merged['date'].dt.strftime('%Y-%m-%d')
 
     output_path = DATA_DIR / 'upstream_activity.csv'
-    merged.to_csv(output_path, index=False)
+    atomic_csv(merged, output_path)
     print(f"  Saved {len(merged)} rows to upstream_activity.csv")
     return merged
 
@@ -2853,14 +2645,14 @@ def fetch_cot_wti_brent_merged():
         else pd.DataFrame(columns=['date', 'BRENT_ICE_mm_net'])
     )
 
-    cot = pd.merge(wti, brent, on='date', how='outer').sort_values('date')
+    cot = pd.merge(wti, brent, on='date', how='outer', validate='one_to_one').sort_values('date')
+    cot = preserve_history(cot, DATA_DIR / 'cot_wti_brent_merged.csv', ['date']).sort_values('date')
     cot = cot[cot['date'] >= start_date].reset_index(drop=True)
     if cot.empty:
         print("  No WTI/Brent COT data fetched")
         return pd.DataFrame()
 
-    cot['COMBINED_mm_net'] = cot[['BRENT_ICE_mm_net', 'WTI_CME_mm_net']].sum(axis=1, min_count=1)
-    cot['COMBINED_mm_net_ww'] = cot['COMBINED_mm_net'].diff()
+    cot = paired_cot(cot)
 
     # Tuesday-close Brent and WTI futures prices from Yahoo Finance, aligned to COT report dates.
     price_symbols = {'brent_close': 'BZ=F', 'wti_close': 'CL=F'}
@@ -2876,7 +2668,8 @@ def fetch_cot_wti_brent_merged():
             prices = hist[['Close']].copy()
             prices.index = pd.to_datetime(prices.index).tz_localize(None).normalize()
             aligned = prices.reindex(pd.date_range(prices.index.min(), prices.index.max(), freq='D')).ffill()
-            cot[column] = cot['date'].map(aligned['Close'])
+            new_prices = cot['date'].map(aligned['Close'])
+            cot[column] = new_prices.combine_first(cot.get(column, pd.Series(index=cot.index,dtype=float)))
         except Exception as e:
             print(f"  Error fetching {symbol} prices: {e}")
         time.sleep(0.3)
@@ -2890,7 +2683,7 @@ def fetch_cot_wti_brent_merged():
     cot['week'] = cot['date'].dt.isocalendar().week
     cot['date'] = cot['date'].dt.strftime('%Y-%m-%d')
 
-    cot.to_csv(DATA_DIR / 'cot_wti_brent_merged.csv', index=False)
+    atomic_csv(cot, DATA_DIR / 'cot_wti_brent_merged.csv')
     print(f"  Saved {len(cot)} rows to cot_wti_brent_merged.csv")
     return cot
 
@@ -3191,6 +2984,8 @@ def fetch_all():
     except Exception as exc:
         print(f"  Error in transport-fuel ETL: {type(exc).__name__}: {exc}")
 
+    write_eia_status(DATA_DIR / 'eia_refresh_status.json')
+
     # Save metadata
     meta = {
         'last_updated': datetime.now().isoformat(),
@@ -3253,3 +3048,4 @@ def fetch_all():
 
 if __name__ == '__main__':
     fetch_all()
+
