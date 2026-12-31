@@ -47,6 +47,19 @@ class DataSafetyTests(unittest.TestCase):
             self.assertEqual(e.bulk_rows('PET','WCESTUS1','weekly','Thousand Barrels per Day'),[])
         self.assertIsNone(e.inventory_key('EPLLPZ','R40'))
 
+    def test_us_transport_fallback_ignores_pre_dashboard_months_and_requires_complete_dates(self):
+        from transport_fuel_sources.us_canada import fetch_united_states
+        class Fail:
+            def get(self,*args,**kwargs): raise TimeoutError()
+        periods=['1999-01']+[str(p) for p in pd.period_range('2020-07','2021-07',freq='M')]
+        rows=[{'period':p,'value':100} for p in periods]
+        with patch.object(e,'bulk_rows',return_value=rows):
+            result=fetch_united_states(Fail())
+        self.assertEqual(len(result['rows']),13)
+        self.assertEqual(result['rows'][0]['date'],'2020-07-01')
+        with patch.object(e,'bulk_rows',side_effect=lambda group,key,freq,units:rows[:-1] if key=='MDIUPUS2' else rows):
+            with self.assertRaises(ValueError): fetch_united_states(Fail())
+
     def test_duc_and_cot_require_all_legs(self):
         cols=['a','b','c','d','e','f']
         q=pd.DataFrame([[1,2,3,4,5,None],[1,2,3,4,5,6]],columns=cols)
