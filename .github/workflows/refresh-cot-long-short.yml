@@ -31,12 +31,12 @@ jobs:
 
       - name: Commit refreshed CSV
         run: |
-          if git diff --quiet -- data/cot_wti_brent_long_short.csv; then
+          git add data/cot_wti_brent_long_short.csv
+          if git diff --cached --quiet -- data/cot_wti_brent_long_short.csv; then
             echo "No COT CSV changes to commit"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cot_wti_brent_long_short.csv
           git commit -m "Refresh COT long short data"
           git push
