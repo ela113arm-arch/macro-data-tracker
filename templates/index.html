@@ -3333,26 +3333,26 @@
                 }
 
                 // Check if this product has weekly balance data with meaningful supply/demand components
+                const finite = v => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
                 const productBalance = weeklyBalance.filter(w => w.product === product.balanceKey);
                 const last4ProductWeeks = productBalance.slice(0, 4).reverse();
                 const inventoryRows = invData
-                    .map(r => ({ date: r.date, value: Number(r[product.key]) }))
+                    .map(r => ({ date: r.date, value: finite(r[product.key]) }))
                     .filter(r => r.date && Number.isFinite(r.value))
                     .sort((a, b) => new Date(a.date) - new Date(b.date));
                 const latestInventoryDate = inventoryRows[inventoryRows.length - 1]?.date;
                 const actualStockChangeByDate = new Map();
                 for (let i = 1; i < inventoryRows.length; i++) {
-                    actualStockChangeByDate.set(
-                        inventoryRows[i].date,
-                        inventoryRows[i].value - inventoryRows[i - 1].value
-                    );
+                    if ((Date.parse(inventoryRows[i].date) - Date.parse(inventoryRows[i - 1].date)) === 7 * 86400000) {
+                        actualStockChangeByDate.set(inventoryRows[i].date, inventoryRows[i].value - inventoryRows[i - 1].value);
+                    }
                 }
                 // Check if we have at least supply and demand data (not just one component)
                 const hasSupply = last4ProductWeeks.some(w =>
-                    (product.isCrude ? (w.production || w.imports) : (w.refinery_output || w.imports))
+                    (product.isCrude ? (finite(w.production) !== null || finite(w.imports) !== null) : (finite(w.refinery_output) !== null || finite(w.imports) !== null))
                 );
                 const hasDemand = last4ProductWeeks.some(w =>
-                    (product.isCrude ? (w.refinery_input || w.exports) : (w.product_supplied || w.exports))
+                    (product.isCrude ? (finite(w.refinery_input) !== null || finite(w.exports) !== null) : (finite(w.product_supplied) !== null || finite(w.exports) !== null))
                 );
                 const hasWeeklyBalance = product.balanceKey && last4ProductWeeks.length > 0 && hasSupply && hasDemand;
 
@@ -3387,7 +3387,7 @@
                         </div>
                         <div class="card-body">
                             <div id="sd-chart-${product.key}" class="chart"></div>
-                            <div class="chart-desc">Blue bars are supply and red bars are demand. Diamonds show the actual weekly stock change; green is a build and red is a draw.</div>
+                            <div class="chart-desc">Blue bars are supply and red bars are demand. Missing components are not plotted as zero; a partial weekly stack is not a full balance. Diamonds show actual weekly stock changes.</div>
                         </div>
                     `;
                     row.appendChild(sdCard);
@@ -3444,11 +3444,11 @@
                         if (product.isCrude) {
                             // CRUDE: supply = production + imports, demand = refinery_input + exports
                             // Supply side (blue shades) - POSITIVE
-                            if (last4ProductWeeks.some(w => w.production)) {
+                            if (last4ProductWeeks.some(w => finite(w.production) !== null)) {
                                 traces.push({
                                     name: 'Production',
                                     x: weekLabels,
-                                    y: last4ProductWeeks.map(w => w.production || 0),
+                                    y: last4ProductWeeks.map(w => finite(w.production)),
                                     type: 'bar',
                                     marker: { color: sdPalette.supply[0] },
                                 });
@@ -3456,7 +3456,7 @@
                             traces.push({
                                 name: 'Imports',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => w.imports || 0),
+                                y: last4ProductWeeks.map(w => finite(w.imports)),
                                 type: 'bar',
                                 marker: { color: sdPalette.supply[1] },
                             });
@@ -3465,7 +3465,7 @@
                                 traces.push({
                                     name: 'SPR Release',
                                     x: weekLabels,
-                                    y: last4ProductWeeks.map(w => (w.spr_change || 0) < 0 ? Math.abs(w.spr_change) : 0),
+                                    y: last4ProductWeeks.map(w => finite(w.spr_change) === null ? null : finite(w.spr_change) < 0 ? Math.abs(w.spr_change) : 0),
                                     type: 'bar',
                                     marker: { color: sdPalette.supply[2] },
                                 });
@@ -3474,15 +3474,15 @@
                             traces.push({
                                 name: 'Refinery Input',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => -(w.refinery_input || 0)),
+                                y: last4ProductWeeks.map(w => finite(w.refinery_input) === null ? null : -finite(w.refinery_input)),
                                 type: 'bar',
                                 marker: { color: sdPalette.demand[0] },
                             });
-                            if (last4ProductWeeks.some(w => w.exports)) {
+                            if (last4ProductWeeks.some(w => finite(w.exports) !== null)) {
                                 traces.push({
                                     name: 'Exports',
                                     x: weekLabels,
-                                    y: last4ProductWeeks.map(w => -(w.exports || 0)),
+                                    y: last4ProductWeeks.map(w => finite(w.exports) === null ? null : -finite(w.exports)),
                                     type: 'bar',
                                     marker: { color: sdPalette.demand[1] },
                                 });
@@ -3492,7 +3492,7 @@
                                 traces.push({
                                     name: 'SPR Build',
                                     x: weekLabels,
-                                    y: last4ProductWeeks.map(w => (w.spr_change || 0) > 0 ? -w.spr_change : 0),
+                                    y: last4ProductWeeks.map(w => finite(w.spr_change) === null ? null : finite(w.spr_change) > 0 ? -w.spr_change : 0),
                                     type: 'bar',
                                     marker: { color: sdPalette.demand[2] },
                                 });
@@ -3517,14 +3517,14 @@
                             traces.push({
                                 name: 'Refinery Output',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => w.refinery_output || 0),
+                                y: last4ProductWeeks.map(w => finite(w.refinery_output)),
                                 type: 'bar',
                                 marker: { color: sdPalette.supply[0] },
                             });
                             traces.push({
                                 name: 'Imports',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => w.imports || 0),
+                                y: last4ProductWeeks.map(w => finite(w.imports)),
                                 type: 'bar',
                                 marker: { color: sdPalette.supply[1] },
                             });
@@ -3532,14 +3532,14 @@
                             traces.push({
                                 name: 'Product Supplied',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => -(w.product_supplied || 0)),
+                                y: last4ProductWeeks.map(w => finite(w.product_supplied) === null ? null : -finite(w.product_supplied)),
                                 type: 'bar',
                                 marker: { color: sdPalette.demand[0] },
                             });
                             traces.push({
                                 name: 'Exports',
                                 x: weekLabels,
-                                y: last4ProductWeeks.map(w => -(w.exports || 0)),
+                                y: last4ProductWeeks.map(w => finite(w.exports) === null ? null : -finite(w.exports)),
                                 type: 'bar',
                                 marker: { color: sdPalette.demand[1] },
                             });
