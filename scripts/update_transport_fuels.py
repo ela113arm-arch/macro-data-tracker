@@ -104,7 +104,7 @@ def write_csv(path, rows, fields):
     temp.replace(path)
 
 
-def apply_manifest(manifest_path, root=ROOT, now=None):
+def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
     now = now or datetime.now(timezone.utc)
     timestamp = now.isoformat()
     directory = root / 'static/transport-fuels'
@@ -115,14 +115,16 @@ def apply_manifest(manifest_path, root=ROOT, now=None):
         fields = reader.fieldnames
         master = list(reader)
     countries = {c['country'] for c in data}
-    if set(manifest) != countries:
-        raise ValueError('Manifest must account for all ten countries, including failures')
+    if (not partial and set(manifest) != countries) or (partial and not set(manifest).issubset(countries)):
+        raise ValueError('Manifest must account for all ten countries, including failures, unless explicitly targeted')
     status_path = directory / 'refresh-status.json'
     status = json.loads(status_path.read_text()) if status_path.exists() else {'countries': {}}
-    status['last_run_at'] = timestamp
+    status['last_partial_run_at' if partial else 'last_run_at'] = timestamp
     failures = []
     for c in data:
         name = c['country']
+        if partial and name not in manifest:
+            continue
         item = manifest[name]
         state = copy.deepcopy(status['countries'].get(name, {}))
         state.update(last_attempt_at=timestamp, latest_month=c['rows'][-1]['date'])
@@ -210,3 +212,4 @@ if __name__ == '__main__':
     # Nonzero reports partial failure. Valid countries and failure statuses must
     # still be committed by the scheduled refresh; do not discard the bundle.
     raise SystemExit(1 if failures else 0)
+
