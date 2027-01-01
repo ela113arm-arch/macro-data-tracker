@@ -79,6 +79,8 @@ BUYER_COMPANY_ALIASES = {
     "Mercuria Energy America": "Mercuria Energy America",
     "Phillips 66 Company": "Phillips 66",
     "Phillips 66": "Phillips 66",
+    "Gunvor USA LLC": "Gunvor USA",
+    "Gunvor USA": "Gunvor USA",
     "Vitol Inc.": "Vitol",
     "Vitol Inc": "Vitol",
     "Vitol": "Vitol",
@@ -293,7 +295,7 @@ def _section_c_text(text: str) -> str:
 def parse_rfp_plan(posting_name: str, source_url: str, text: str) -> tuple[pd.DataFrame, float]:
     """Parse planned outgoing exchange rows from RFP Section C."""
     section = _section_c_text(text)
-    total_match = re.search(r"up to\s+([0-9,]+)\s+barrels", section, flags=re.I)
+    total_match = re.search(r"up\s+to\s+([0-9,]+)\s+barrels", section, flags=re.I)
     planned_total_mmbbl = _barrels_to_mmbbl(total_match.group(1)) if total_match else 0.0
 
     rows: list[dict[str, Any]] = []
@@ -569,27 +571,47 @@ def _infer_status(title: str) -> str:
     return "Observed"
 
 
+# The FY27 No. 1 RFP is part of the 2026 emergency exchange, not a
+# general invitation to include other fiscal-year exchange programs.
+EMERGENCY_TRANCHES = {
+    "FY26 SPR Oil Release No. 1", "FY26 SPR Oil Release No. 1.a",
+    "FY26 SPR Oil Release No. 1.b", "FY26 SPR Oil Release No. 2",
+    "FY26 SPR Oil Release No. 3", "FY26 SPR Oil Release No. 4",
+    "FY27 SPR Oil Release No. 1",
+}
+
+
+def _emergency_documents(documents: pd.DataFrame, role: str) -> pd.DataFrame:
+    selected = documents[documents["doc_role"].eq(role)].copy()
+    selected["tranche"] = selected["posting_name"].str.replace(r"^\d+-\s*", "", regex=True)
+    selected = selected[selected["tranche"].isin(EMERGENCY_TRANCHES)]
+    # A posting may appear in both indexes during archival. Prefer the current
+    # document; retain its unmodified source URL and original posting name.
+    return selected.sort_values("status", ascending=False).drop_duplicates("tranche")
+
+
 def build_release_plan(documents: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     documents = fetch_spr_documents() if documents is None else documents
-    rfp_docs = documents[
-        documents["doc_role"].eq("request_for_proposal")
-        & documents["posting_name"].str.startswith("FY26 SPR Oil Release", na=False)
-    ].copy()
+    rfp_docs = _emergency_documents(documents, "request_for_proposal")
+    if set(rfp_docs["tranche"]) != EMERGENCY_TRANCHES:
+        raise RuntimeError("Incomplete emergency-exchange RFP document index")
 
     plan_frames: list[pd.DataFrame] = []
     rate_frames: list[pd.DataFrame] = []
     summary_rows: list[dict[str, Any]] = []
     for _, doc in rfp_docs.iterrows():
         text = _extract_pdf_text(doc["source_url"], max_pages=55)
-        plan, planned_total = parse_rfp_plan(doc["posting_name"], doc["source_url"], text)
-        rates = parse_delivery_rates(doc["posting_name"], doc["source_url"], text)
+        plan, planned_total = parse_rfp_plan(doc["tranche"], doc["source_url"], text)
+        rates = parse_delivery_rates(doc["tranche"], doc["source_url"], text)
+        if plan.empty or not planned_total or abs(plan["volume_mmbbl"].sum() - planned_total) > 0.000001:
+            raise RuntimeError(f"Incomplete RFP rows for {doc['tranche']}")
         if not plan.empty:
             plan_frames.append(plan)
         if not rates.empty:
             rate_frames.append(rates)
         summary_rows.append(
             {
-                "tranche": doc["posting_name"],
+                "tranche": doc["tranche"],
                 "status": doc["status"],
                 "planned_total_mmbbl": planned_total if planned_total else float(plan["volume_mmbbl"].sum() if not plan.empty else 0),
                 "planned_rows_mmbbl": float(plan["volume_mmbbl"].sum() if not plan.empty else 0),
@@ -607,16 +629,19 @@ def build_release_plan(documents: pd.DataFrame | None = None) -> tuple[pd.DataFr
 
 def build_award_data(documents: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     documents = fetch_spr_documents() if documents is None else documents
-    award_docs = documents[
-        documents["doc_role"].eq("award_information")
-        & documents["posting_name"].str.startswith("FY26 SPR Oil Release", na=False)
-    ].copy()
+    award_docs = _emergency_documents(documents, "award_information")
+    if set(award_docs["tranche"]) != EMERGENCY_TRANCHES:
+        raise RuntimeError("Incomplete emergency-exchange award document index")
 
     buyer_frames: list[pd.DataFrame] = []
     summary_rows: list[dict[str, Any]] = []
     for _, doc in award_docs.iterrows():
         text = _extract_pdf_text(doc["source_url"], max_pages=10)
-        buyers, summary = parse_award_pdf(doc["posting_name"], doc["source_url"], text)
+        buyers, summary = parse_award_pdf(doc["tranche"], doc["source_url"], text)
+        if buyers.empty or not summary["date"] or not summary["award_total_mmbbl"] or abs(
+            buyers["volume_mmbbl"].sum() - summary["award_total_mmbbl"]
+        ) > 0.000001:
+            raise RuntimeError(f"Incomplete buyer rows for {doc['tranche']}")
         summary["posting_status"] = doc["status"]
         summary_rows.append(summary)
         if not buyers.empty:
@@ -980,9 +1005,9 @@ def build_release_summary(
         ("planned_daily_mmbbl", PLANNED_DAILY_MMBL, "MMbbl/day", "Implied announced pace over 120 days"),
         ("planned_weekly_mmbbl", PLANNED_WEEKLY_MMBL, "MMbbl/week", "Implied announced weekly pace"),
         ("rfp_planned_rows_mmbbl", planned_rows_mmbbl, "MMbbl", "Total DOE RFP planned rows; can exceed target because RFPs solicit replacement/remaining barrels"),
-        ("awarded_mmbbl", awarded_mmbbl, "MMbbl", "Total awarded in DOE award PDFs"),
-        ("remaining_vs_announced_mmbbl", ANNOUNCED_VOLUME_MMBL - awarded_mmbbl, "MMbbl", "Announced target minus public award PDFs"),
-        ("active_open_rfp_balance_mmbbl", active_open_mmbbl, "MMbbl", "Current active RFP rows less awards in that active tranche"),
+        ("awarded_mmbbl", awarded_mmbbl, "MMbbl", "Gross award volume in DOE PDFs; includes previously offered barrels"),
+        ("remaining_vs_announced_mmbbl", max(0.0, ANNOUNCED_VOLUME_MMBL - awarded_mmbbl), "MMbbl", "Nonnegative headline less gross awards (not a current delivery obligation)"),
+        ("active_open_rfp_balance_mmbbl", active_open_mmbbl, "MMbbl", "Historical offer less award in listed current RFPs; not outstanding delivery obligations"),
         ("latest_spr_stock_mmbbl", float(latest.get("spr_stock_mmbbl", 0) or 0), "MMbbl", "Latest EIA SPR stock"),
         ("observed_eia_drawdown_mmbbl", float(latest.get("observed_drawdown_mmbbl", 0) or 0), "MMbbl", "Observed EIA drawdown since pre-release baseline"),
         ("latest_weekly_drawdown_mmbbl", float(latest.get("weekly_drawdown_mmbbl", 0) or 0), "MMbbl/week", "Latest EIA weekly drawdown"),
@@ -1147,7 +1172,7 @@ def _df_to_html_table(df: pd.DataFrame, cols: list[str], limit: int = 12) -> str
     if df is None or df.empty:
         return "<p class='note'>No rows.</p>"
     display = df[cols].head(limit).copy()
-    return display.to_html(index=False, escape=True)
+    return "<div class='report-table'>" + display.to_html(index=False, escape=True) + "</div>"
 
 
 def _canonical_buyer_name(name: Any) -> str:
@@ -1357,6 +1382,31 @@ def build_buyer_award_report_data(
     return detail, totals, window_rows, plan_summary
 
 
+REPORT_RESPONSIVE_STYLE = (
+    ".report-table{max-width:100%;overflow-x:auto}"
+    "@media(max-width:600px){body{margin:0!important;padding:12px;max-width:100%;}"
+    "h1{font-size:22px;line-height:1.2}th,td{min-width:80px}"
+    ".plotly-graph-div{max-width:100%}.spr-report-chart{height:auto!important}}"
+)
+REPORT_HEAD = (
+    "<!doctype html><html><head><meta charset='utf-8'>"
+    "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+    "<link rel='stylesheet' href='/static/mobile-charts.css'>"
+)
+
+
+def _responsive_report_chart(fig) -> str:
+    # The CDN must load before the shared wrapper, which must load before newPlot.
+    chart = plotly_plot(fig, include_plotlyjs="cdn", output_type="div", config={"responsive": True})
+    chart, count = re.subn(
+        r'(<script[^>]+src="https://cdn\.plot\.ly/[^"]+"[^>]*></script>)',
+        r'\1<script src="/static/mobile-charts.js"></script>', chart, count=1,
+    )
+    if count != 1:
+        raise RuntimeError("Plotly report is missing its expected CDN script")
+    return "<div class='spr-report-chart'>" + chart + "</div>"
+
+
 def generate_buyer_awards_report(
     buyer_detail: pd.DataFrame,
     buyer_totals: pd.DataFrame,
@@ -1387,10 +1437,11 @@ def generate_buyer_awards_report(
         ).round(1)
 
     intro = (
-        "This report lists every public FY26 SPR award buyer, the award date, the awarded volume, "
+        "This report lists the public FY26 and FY27 emergency-exchange award buyers, award dates and gross awarded volumes, "
         "and the delivery window tied to that award tranche. DOE award PDFs publish buyer volumes, "
         "but not buyer-level allocation by site, quality, or month. The delivery windows below are "
-        "therefore tranche-level windows from the matching RFP."
+        "therefore tranche-level windows from the matching RFP, not actual movement or buyer-specific schedules. "
+        "DOE said the October awards include previously offered barrels; the gross award sum is not an incremental physical draw."
     )
     md_lines = [
         "# SPR award buyers and delivery windows",
@@ -1458,11 +1509,11 @@ def generate_buyer_awards_report(
         chart_totals = buyer_totals.sort_values("total_bought_mmbbl", ascending=True)
         fig = go.Figure(
             go.Bar(
-                x=chart_totals["total_bought_mmbbl"],
-                y=chart_totals["company"],
+                x=chart_totals["total_bought_mmbbl"].tolist(),
+                y=chart_totals["company"].tolist(),
                 orientation="h",
                 marker_color="#345c72",
-                text=chart_totals["total_bought_mmbbl"].map(lambda value: f"{float(value):.2f}"),
+                text=chart_totals["total_bought_mmbbl"].map(lambda value: f"{float(value):.2f}").tolist(),
                 textposition="outside",
             )
         )
@@ -1474,7 +1525,7 @@ def generate_buyer_awards_report(
             height=max(520, 32 * len(chart_totals)),
             margin=dict(l=190, r=70, t=70, b=50),
         )
-        chart_div = plotly_plot(fig, include_plotlyjs="cdn", output_type="div")
+        chart_div = _responsive_report_chart(fig)
 
     style = (
         "body{font-family:Arial,sans-serif;max-width:1260px;margin:32px auto;color:#111;line-height:1.45}"
@@ -1483,9 +1534,9 @@ def generate_buyer_awards_report(
         "th{background:#f2f4f5}.note{color:#555;max-width:900px}h1,h2{line-height:1.2}"
     )
     html_sections = [
-        "<!doctype html><html><head><meta charset='utf-8'>",
+        REPORT_HEAD,
         "<title>SPR award buyers and delivery windows</title>",
-        f"<style>{style}</style></head><body>",
+        f"<style>{style}{REPORT_RESPONSIVE_STYLE}</style></head><body>",
         "<h1>SPR award buyers and delivery windows</h1>",
         f"<p class='note'>Refreshed: {html.escape(refreshed_text)}</p>",
         f"<p>{html.escape(intro)}</p>",
@@ -1563,7 +1614,7 @@ def generate_monthly_report(
     refreshed_text = _utc_now().strftime("%Y-%m-%d %H:%M UTC")
     headline_text = (
         f"Public DOE award PDFs total {_format_number(metrics.get('awarded_mmbbl', 0), 2)} MMbbl "
-        f"against the {_format_number(ANNOUNCED_VOLUME_MMBL, 1)} MMbbl announced target. "
+        f"gross, including previously offered barrels; the announced target is {_format_number(ANNOUNCED_VOLUME_MMBL, 1)} MMbbl. "
         f"The latest EIA SPR inventory is {_format_number(latest.get('spr_stock_mmbbl', 0), 1)} MMbbl "
         f"for week ending {latest.get('eia_week_ending_friday', '')}, which EIA would normally publish "
         f"around {latest.get('eia_publish_date_estimate', '')}."
@@ -1674,15 +1725,16 @@ def generate_monthly_report(
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             margin=dict(l=60, r=60, t=70, b=50),
         )
-        chart_div = plotly_plot(fig, include_plotlyjs="cdn", output_type="div")
+        chart_div = _responsive_report_chart(fig)
 
     html_sections = [
-        "<!doctype html><html><head><meta charset='utf-8'>",
+        REPORT_HEAD,
         f"<title>SPR release tracker - {html.escape(label)}</title>",
         "<style>body{font-family:Arial,sans-serif;max-width:1180px;margin:32px auto;color:#111;line-height:1.45}"
         "table{border-collapse:collapse;width:100%;font-size:13px;margin:16px 0}"
         "th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}"
-        "th{background:#f3f5f7}.note{color:#555}.source{max-width:260px;overflow-wrap:anywhere}</style></head><body>",
+        "th{background:#f3f5f7}.note{color:#555}.source{max-width:260px;overflow-wrap:anywhere}"
+        f"{REPORT_RESPONSIVE_STYLE}</style></head><body>",
         f"<h1>SPR release tracker - {html.escape(label)}</h1>",
         f"<p class='note'>Refreshed: {html.escape(refreshed_text)}</p>",
         "<h2>Headline</h2>",
@@ -1791,3 +1843,4 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"SPR refresh failed: {exc}", file=sys.stderr)
         raise
+

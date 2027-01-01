@@ -372,14 +372,14 @@
                 <div class="hint">DOE emergency release</div>
             </div>
             <div class="kpi">
-                <div class="label">Awarded</div>
+                <div class="label">Gross Awards</div>
                 <div class="value" id="kpi-awarded">--</div>
-                <div class="hint">DOE award notices</div>
+                <div class="hint">Gross PDF totals; not actual flows</div>
             </div>
             <div class="kpi">
-                <div class="label">Solicited</div>
+                <div class="label">Gross Solicited</div>
                 <div class="value" id="kpi-solicited">--</div>
-                <div class="hint">RFP not yet marked awarded</div>
+                <div class="hint">RFP totals include re-offered barrels</div>
             </div>
             <div class="kpi">
                 <div class="label">Observed Drawdown</div>
@@ -404,6 +404,7 @@
                     <h2>Plan vs Actual Drawdown</h2>
                     <span class="source">DOE / EIA</span>
                 </div>
+                <div class="hint" id="planRateNote"></div>
                 <div id="planChart" class="chart"><div class="loading">Loading...</div></div>
             </div>
             <div class="panel span-4">
@@ -433,7 +434,7 @@
                     <h2>Monthly SPR View</h2>
                     <span class="source">DOE / EIA</span>
                 </div>
-                <div class="hint">Green bars are DOE award totals by award month; grey bars are award-PDF announced barrels not awarded yet, grouped on the same month. EIA drawdown is grouped by EIA week-ending month.</div>
+                <div class="hint">Green bars are DOE award totals by award month; grey bars are the historical offered-minus-awarded amount on each award notice, not a live open balance. EIA drawdown is grouped by week-ending month; awards are not physical flow.</div>
                 <div id="monthlyChart" class="chart short"><div class="loading">Loading...</div></div>
             </div>
 
@@ -448,13 +449,13 @@
                             <tr>
                                 <th>Month</th>
                                 <th class="num">Awarded</th>
-                                <th class="num">Unawarded RFP</th>
-                                <th class="num">Sweet</th>
-                                <th class="num">Sour</th>
+                                <th class="num">Historical unawarded</th>
+                                <th class="num">Solicited Sweet</th>
+                                <th class="num">Solicited Sour</th>
                                 <th class="num">Mixed / Not Stated</th>
                                 <th class="num">Buyer Awards</th>
                                 <th class="num">EIA Drawdown</th>
-                                <th class="num">Planned Drawdown</th>
+                                <th class="num">Cumulative Plan</th>
                                 <th class="num">Month-End Stock</th>
                             </tr>
                         </thead>
@@ -515,7 +516,7 @@
                     <h2>Buyer Awards by Tender</h2>
                     <span class="source">DOE award PDFs</span>
                 </div>
-                <div class="hint" id="buyerTenderNote">Award volumes by normalized company, stacked by FY26 SPR release tender.</div>
+                <div class="hint" id="buyerTenderNote">Gross award volumes by normalized company and FY26/FY27 emergency-exchange tender.</div>
                 <div id="buyerTenderChart" class="chart tall"><div class="loading">Loading...</div></div>
             </div>
 
@@ -642,7 +643,7 @@
         function setKpis(summary) {
             const announced = metricValue(summary, 'announced_release_mmbbl');
             const awarded = metricValue(summary, 'awarded_mmbbl');
-            const solicited = metricValue(summary, 'solicited_not_awarded_mmbbl');
+            const solicited = metricValue(summary, 'rfp_planned_rows_mmbbl');
             const observed = metricValue(summary, 'observed_eia_drawdown_mmbbl');
             const stock = metricValue(summary, 'latest_spr_stock_mmbbl');
             const pace = metricValue(summary, 'latest_weekly_drawdown_mmbbl');
@@ -728,27 +729,13 @@
                 });
             }
 
+            document.getElementById('planRateNote').textContent = maxRate > 0 ? `Max physical rate: ${fmt(maxRate, 1)} MMbbl/d (${fmt(maxRate * 7, 1)} MMbbl/wk)` : '';
             Plotly.newPlot('planChart', traces, {
                 ...chartLayout,
                 legend: { orientation: 'h', y: -0.2 },
                 xaxis: { ...chartLayout.xaxis, type: 'date' },
                 yaxis: { ...chartLayout.yaxis, title: 'MMbbl from pre-release baseline' },
-                annotations: maxRate > 0 ? [{
-                    x: 1,
-                    y: 1,
-                    xref: 'paper',
-                    yref: 'paper',
-                    xanchor: 'right',
-                    yanchor: 'top',
-                    text: `Max physical rate: ${fmt(maxRate, 1)} MMbbl/d (${fmt(maxRate * 7, 1)} MMbbl/wk)`,
-                    showarrow: false,
-                    align: 'right',
-                    bgcolor: 'rgba(255,255,255,0.88)',
-                    bordercolor: '#fecaca',
-                    borderwidth: 1,
-                    borderpad: 5,
-                    font: { size: 11, color: '#7f1d1d' }
-                }] : []
+                annotations: []
             }, chartConfig);
         }
 
@@ -788,6 +775,14 @@
 
             const rows = [...monthly].sort((a, b) => String(a.month).localeCompare(String(b.month)));
             const labels = rows.map(row => row.month_label || monthLabel(row.month));
+            let previousPlan = 0;
+            const monthlyPlan = rows.map(row => {
+                if (!(Number(row.weeks_reported) > 0)) return null;
+                const cumulative = Number(row.planned_drawdown_mmbbl);
+                const increment = cumulative - previousPlan;
+                previousPlan = cumulative;
+                return increment;
+            });
             const traces = [
                 [
                     'Awarded by DOE',
@@ -796,10 +791,10 @@
                     'Awarded by DOE<br>%{x}: %{y:.1f} MMbbl<extra></extra>'
                 ],
                 [
-                    'Unawarded RFP balance',
+                    'Historical unawarded offer',
                     'open_not_awarded_mmbbl',
                     '#cbd5e1',
-                    'Unawarded RFP balance<br>%{x}: %{y:.1f} MMbbl<br>Award PDF announced-up-to amount less awards<extra></extra>'
+                    'Historical unawarded offer<br>%{x}: %{y:.1f} MMbbl<br>Award PDF announced-up-to amount less awards<extra></extra>'
                 ]
             ].map(([name, field, color, hovertemplate]) => ({
                 x: labels,
@@ -812,7 +807,7 @@
 
             traces.push({
                 x: labels,
-                y: rows.map(row => Number(row.observed_eia_drawdown_mmbbl) || 0),
+                y: rows.map(row => Number(row.weeks_reported) > 0 ? Number(row.observed_eia_drawdown_mmbbl) : null),
                 type: 'scatter',
                 mode: 'lines+markers',
                 name: 'EIA observed drawdown',
@@ -822,18 +817,18 @@
             });
             traces.push({
                 x: labels,
-                y: rows.map(row => Number(row.planned_drawdown_mmbbl) || 0),
+                y: monthlyPlan,
                 type: 'scatter',
                 mode: 'lines',
-                name: 'Implied plan',
+                name: 'Implied monthly plan',
                 line: { color: '#92400e', width: 2, dash: 'dot' },
-                hovertemplate: 'Implied plan<br>%{x}: %{y:.1f} MMbbl<extra></extra>'
+                hovertemplate: 'Implied monthly plan<br>%{x}: %{y:.1f} MMbbl<extra></extra>'
             });
 
             const maxY = Math.max(
                 ...rows.map(row => (Number(row.awarded_release_mmbbl) || 0) + (Number(row.open_not_awarded_mmbbl) || 0)),
                 ...rows.map(row => Number(row.observed_eia_drawdown_mmbbl) || 0),
-                ...rows.map(row => Number(row.planned_drawdown_mmbbl) || 0),
+                ...monthlyPlan.map(value => value ?? 0),
                 1
             );
 
@@ -861,7 +856,7 @@
                 },
                 yaxis: {
                     title: 'MMbbl/month',
-                    range: [0, maxY * 1.18],
+                    range: [Math.min(0, ...rows.filter(row => Number(row.weeks_reported) > 0).map(row => Number(row.observed_eia_drawdown_mmbbl))) * 1.18, maxY * 1.18],
                     gridcolor: '#e8edf5',
                     zeroline: false
                 }
@@ -881,8 +876,8 @@
                         <td class="num">${fmt(row.sour_mmbbl)}</td>
                         <td class="num">${fmt(mixed)}</td>
                         <td class="num">${fmt(row.buyer_award_mmbbl)}</td>
-                        <td class="num">${fmt(row.observed_eia_drawdown_mmbbl)}</td>
-                        <td class="num">${fmt(row.planned_drawdown_mmbbl)}</td>
+                        <td class="num">${Number(row.weeks_reported) > 0 ? fmt(row.observed_eia_drawdown_mmbbl) : "--"}</td>
+                        <td class="num">${Number(row.weeks_reported) > 0 ? fmt(row.planned_drawdown_mmbbl) : "--"}</td>
                         <td class="num">${row.month_end_spr_stock_mmbbl ? fmt(row.month_end_spr_stock_mmbbl) : '--'}</td>
                     </tr>
                 `;
@@ -985,8 +980,8 @@
         }
 
         function shortTenderName(tranche) {
-            const match = String(tranche || '').match(/No\.\s*([0-9]+(?:\.[a-z])?)/i);
-            return match ? `No. ${match[1]}` : (tranche || '--');
+            const match = String(tranche || '').match(/(FY\d{2}).*No\.\s*([0-9]+(?:\.[a-z])?)/i);
+            return match ? `${match[1]} No. ${match[2]}` : (tranche || '--');
         }
 
         function renderBuyerTenderChart(rows) {
@@ -1285,3 +1280,4 @@
     </script>
 </body>
 </html>
+

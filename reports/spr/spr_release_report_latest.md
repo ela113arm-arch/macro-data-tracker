@@ -1,14 +1,14 @@
 # SPR release tracker - Nov 2026
 
-Refreshed: 2026-12-09 01:24 UTC
+Refreshed: 2027-01-01 03:53 UTC
 
 ## Headline
 
-Public DOE award PDFs total 133.56 MMbbl against the 172.0 MMbbl announced target. The latest EIA SPR inventory is 270.5 MMbbl for week ending 2026-11-27, which EIA would normally publish around 2026-12-02.
+Public DOE award PDFs total 174.11 MMbbl gross, including previously offered barrels; the announced target is 172.0 MMbbl. The latest EIA SPR inventory is 270.5 MMbbl for week ending 2026-11-27, which EIA would normally publish around 2026-12-02.
 
 ## Current Month
 
-Nov 2026: planned RFP rows 0.00 MMbbl, awards 0.00 MMbbl, EIA observed drawdown 11.73 MMbbl.
+Nov 2026: planned RFP rows 21.00 MMbbl, awards 0.00 MMbbl, EIA observed drawdown 11.73 MMbbl.
 
 ## Planned Rows
 
@@ -37,28 +37,28 @@ Nov 2026: planned RFP rows 0.00 MMbbl, awards 0.00 MMbbl, EIA observed drawdown 
 
 ## Awarded Buyers
 
-| date       | tranche                      | buyer                            |   volume_mmbbl |
-|:-----------|:-----------------------------|:---------------------------------|---------------:|
-| 2026-06-22 | FY26 SPR Oil Release No. 3   | Vitol Inc.                       |           0.5  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Trafigura Trading LLC            |          12.98 |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Marathon Petroleum Company       |          12.4  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | ExxonMobil Oil Corporation       |          11.4  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Macquarie Commodities Trading US |           6.55 |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Phillips 66                      |           2.65 |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Mercuria Energy America          |           2.5  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | BP Products North America        |           2.1  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Atlantic Trading & Marketing     |           1.7  |
-| 2026-05-11 | FY26 SPR Oil Release No. 2   | Energy Transfer Crude Marketing  |           1.05 |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Trafigura Trading LLC            |          10.03 |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Vitol                            |           3.5  |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | ExxonMobil Oil Corporation       |           3    |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Macquarie Commodities Trading US |           2.5  |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Marathon Petroleum Company       |           2    |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Shell Trading (US) Company       |           1.9  |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Energy Transfer Crude Marketing  |           1.1  |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | Alon USA                         |           1    |
-| 2026-04-17 | FY26 SPR Oil Release No. 1.b | BP Products North America        |           1    |
-| 2026-04-10 | FY26 SPR Oil Release No. 1.a | Phillips 66 Company              |           2.9  |
+| date       | tranche                    | buyer                            |   volume_mmbbl |
+|:-----------|:---------------------------|:---------------------------------|---------------:|
+| 2026-10-28 | FY27 SPR Oil Release No. 1 | Trafigura Trading LLC            |          4.875 |
+| 2026-10-28 | FY27 SPR Oil Release No. 1 | Gunvor USA                       |          4.6   |
+| 2026-10-28 | FY27 SPR Oil Release No. 1 | Vitol Inc.                       |          4.15  |
+| 2026-10-28 | FY27 SPR Oil Release No. 1 | Macquarie Commodities Trading US |          1.775 |
+| 2026-10-28 | FY27 SPR Oil Release No. 1 | Phillips 66 Company              |          1.35  |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | ExxonMobil Oil Corporation       |         16     |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | Macquarie Commodities Trading US |          3.15  |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | Atlantic Trading & Marketing     |          2.45  |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | Gunvor USA                       |          1.35  |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | Energy Transfer Crude Marketing  |          0.55  |
+| 2026-10-13 | FY26 SPR Oil Release No. 4 | Trafigura Trading LLC            |          0.3   |
+| 2026-06-22 | FY26 SPR Oil Release No. 3 | Vitol Inc.                       |          0.5   |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Trafigura Trading LLC            |         12.98  |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Marathon Petroleum Company       |         12.4   |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | ExxonMobil Oil Corporation       |         11.4   |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Macquarie Commodities Trading US |          6.55  |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Phillips 66                      |          2.65  |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Mercuria Energy America          |          2.5   |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | BP Products North America        |          2.1   |
+| 2026-05-11 | FY26 SPR Oil Release No. 2 | Atlantic Trading & Marketing     |          1.7   |
 
 ## Latest Announcements
 
