@@ -128,6 +128,11 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
         item = manifest[name]
         state = copy.deepcopy(status['countries'].get(name, {}))
         state.update(last_attempt_at=timestamp, latest_month=c['rows'][-1]['date'])
+        # Attempted sources are diagnostic evidence, distinct from the last
+        # accepted extract's source_urls and vintage.
+        state.pop("source_attempts", None)
+        if item.get("source_attempts"):
+            state["source_attempts"] = item["source_attempts"]
         try:
             if item.get('status') != 'ok':
                 raise ValueError(item.get('message') or 'Source check did not succeed')
@@ -145,7 +150,7 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
             unit = next(r['native_unit'] for r in master if r['country'] == name)
             rows = validated_rows(source_path, unit, now.date())
             if rows[-1]['date'] < c['rows'][-1]['date']:
-                raise ValueError('Source extract would truncate existing history')
+                raise ValueError(f'Source extract ends {rows[-1]["date"]}; would truncate existing history through {c["rows"][-1]["date"]}')
             # A gross unit mismatch must not silently replace the chart history.
             prior_rows = {r['date']: r for r in c['rows']}
             for r in rows:
@@ -212,4 +217,5 @@ if __name__ == '__main__':
     # Nonzero reports partial failure. Valid countries and failure statuses must
     # still be committed by the scheduled refresh; do not discard the bundle.
     raise SystemExit(1 if failures else 0)
+
 

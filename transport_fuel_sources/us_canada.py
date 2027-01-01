@@ -15,13 +15,13 @@ CANADA_URL = "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip"
 
 def _eia_series_columns(raw):
     """Resolve documented EIA source-key variants without fuzzy matching."""
-    keys = {str(v).strip(): i for i, v in enumerate(raw.iloc[1]) if pd.notna(v)}
+    keys = [(str(v).strip().upper(), i) for i, v in enumerate(raw.iloc[1]) if pd.notna(v)]
     needed = {"gasoline": "MGFUPUS2", "jet_fuel": "MKJUPUS2", "diesel": "MDIUPUS2"}
     found = {}
     for product, central in needed.items():
         matches = [
-            (key, index) for key, index in keys.items()
-            if re.search(rf"(?:^|\\.){re.escape(central)}(?:\\.M)?$", key, flags=re.I)
+            (key, index) for key, index in keys
+            if key in {central, f"PET.{central}", f"{central}.M", f"PET.{central}.M"}
         ]
         if len(matches) != 1:
             raise ValueError(f"EIA workbook requires one exact {central} source key; found {len(matches)}")
@@ -36,6 +36,11 @@ def _response(session, url):
 
 
 EIA_MONTHLY_KEYS = {"gasoline":"MGFUPUS2", "jet_fuel":"MKJUPUS2", "diesel":"MDIUPUS2"}
+EIA_HISTORY_URLS = {
+    product:f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s={key}"
+    for product,key in EIA_MONTHLY_KEYS.items()
+}
+EIA_BULK_URL = "https://www.eia.gov/opendata/bulk/PET.zip"
 
 
 def _eia_monthly_history(text):
@@ -60,52 +65,78 @@ def _eia_monthly_history(text):
     return values
 
 
-def fetch_united_states(session, today=None):
-    # The official published histories can advance before PET.zip or the
-    # downloadable workbook. Require all three exact series to cover the same months.
-    history_urls = {
-        product:f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s={key}"
+def _fetch_eia_histories(session, today=None):
+    by_product = {}
+    for product,url in EIA_HISTORY_URLS.items():
+        try:
+            by_product[product] = _eia_monthly_history(_response(session,url).text)
+        except Exception as exc:
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            reason = f"HTTP {code}" if code is not None else type(exc).__name__
+            raise ValueError(f"{product} history unavailable: {reason}") from exc
+    rows = _shared_eia_rows(by_product)
+    latest = rows[-1]["date"][:7]
+    return {
+        "rows":rows, "native_unit":"thousand b/d", "source_urls":list(EIA_HISTORY_URLS.values()),
+        "vintage":f"EIA published monthly histories retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
+        "validation_note":f"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 histories in thousand b/d, complete shared periods; final row {latest}.",
+    }
+
+
+def _shared_eia_rows(by_product):
+    dates = set.union(*(set(values) for values in by_product.values()))
+    if not dates or any(dates != set(values) for values in by_product.values()):
+        coverage = ", ".join(f"{p}: {max(v,default='none')} ({len(v)} rows)" for p,v in by_product.items())
+        raise ValueError(f"Incomplete gasoline/jet/distillate coverage: {coverage}")
+    return validate_rows([
+        {"date":period, **{product:values[period] for product,values in by_product.items()}}
+        for period in sorted(dates)
+    ], "thousand b/d")
+
+
+def _fetch_eia_bulk(session, today=None):
+    from eia_safe import bulk_rows
+    by_product = {
+        product:{row["period"]+"-01":row["value"] for row in bulk_rows(
+            "PET",key,"monthly","Thousand Barrels per Day") if row["period"] >= START[:7]}
         for product,key in EIA_MONTHLY_KEYS.items()
     }
-    try:
-        by_product = {product:_eia_monthly_history(_response(session,url).text)
-                      for product,url in history_urls.items()}
-        dates = set.union(*(set(values) for values in by_product.values()))
-        if not dates or any(dates != set(values) for values in by_product.values()):
-            raise ValueError("EIA published histories have incomplete gasoline/jet/distillate coverage")
-        rows = validate_rows([
-            {"date":period, **{product:values[period] for product,values in by_product.items()}}
-            for period in sorted(dates)
-        ], "thousand b/d")
-        latest = rows[-1]["date"][:7]
-        return {
-            "rows":rows, "native_unit":"thousand b/d", "source_urls":list(history_urls.values()),
-            "vintage":f"EIA published monthly histories retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
-            "validation_note":f"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 histories in thousand b/d, complete shared periods; final row {latest}.",
-        }
-    except Exception:
-        # The same-definition workbook/bulk archive remain legitimate fallbacks;
-        # the publisher rejects an extract shorter than last accepted history.
+    rows = _shared_eia_rows(by_product)
+    return {"rows":rows,"native_unit":"thousand b/d",
+            "source_urls":[EIA_BULK_URL],
+            "vintage":f"EIA public PET bulk retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {rows[-1]['date'][:7]}.",
+            "validation_note":"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly IDs; complete shared periods and units."}
+
+
+def fetch_united_states(session, today=None, minimum_month=None):
+    # A valid but older extract must not prevent a fresher official fallback.
+    attempts = []
+    for name, fetch, urls in (("published_histories", _fetch_eia_histories, list(EIA_HISTORY_URLS.values())),
+                              ("product_supplied_workbook", _fetch_eia_workbook, [EIA_URL]),
+                              ("public_bulk_archive", _fetch_eia_bulk, [EIA_BULK_URL])):
+        attempt = {"source":name, "source_urls":urls}
+        attempts.append(attempt)
         try:
-            return _fetch_eia_workbook(session, today)
-        except Exception:
-            from eia_safe import bulk_rows
-            by_product = {
-                product:{row["period"]+"-01":row["value"] for row in bulk_rows(
-                    "PET",key,"monthly","Thousand Barrels per Day") if row["period"] >= START[:7]}
-                for product,key in EIA_MONTHLY_KEYS.items()
-            }
-            dates = set.union(*(set(values) for values in by_product.values()))
-            if not dates or any(dates != set(values) for values in by_product.values()):
-                raise ValueError("EIA public archive has incomplete gasoline/jet/distillate coverage")
-            rows = validate_rows([
-                {"date":period, **{product:values[period] for product,values in by_product.items()}}
-                for period in sorted(dates)
-            ], "thousand b/d")
-            return {"rows":rows,"native_unit":"thousand b/d",
-                    "source_urls":["https://www.eia.gov/opendata/bulk/PET.zip"],
-                    "vintage":f"EIA public PET bulk retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {rows[-1]['date'][:7]}.",
-                    "validation_note":"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly IDs; complete shared periods and units."}
+            result = fetch(session, today)
+            rows = result["rows"]
+            latest = rows[-1]["date"]
+            attempt.update(latest_month=latest, row_count=len(rows), source_urls=result["source_urls"])
+            if minimum_month and latest < minimum_month:
+                attempt.update(status="older", error=f"Older than accepted {minimum_month}")
+                continue
+            attempt["status"] = "ok"
+            return {**result, "source_attempts":attempts}
+        except Exception as exc:
+            # These public endpoints contain no credentials. Preserve HTTP
+            # status without including arbitrary request URLs or headers.
+            response = getattr(exc, "response", None)
+            code = getattr(response, "status_code", None)
+            error = f"HTTP {code}" if code is not None else (
+                str(exc)[:250] if isinstance(exc, ValueError) else type(exc).__name__)
+            attempt.update(status="error", error=error)
+    exc = ValueError("No complete US source covers the accepted monthly history")
+    exc.source_attempts = attempts
+    raise exc
 
 
 def _fetch_eia_workbook(session, today=None):
@@ -186,5 +217,6 @@ def fetch_canada(session, today=None):
         "vintage": f"Statistics Canada table 25-10-0081-01 retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
         "validation_note": f"Canada / Products supplied, disposition / three mapped products; final row {latest} checked after CSV pivot.",
     }
+
 
 

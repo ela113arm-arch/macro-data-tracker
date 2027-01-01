@@ -107,11 +107,14 @@ def fetch_transport_fuels_dashboard(root=ROOT, today=None):
     today = today or datetime.now(timezone.utc).date()
     session = _session()
     manifest = {}
+    accepted = json.loads((root / "static/transport-fuels/data.json").read_text())
+    latest_us = next(c["rows"][-1]["date"] for c in accepted if c["country"] == "United States")
     with tempfile.TemporaryDirectory(prefix="transport-fuels-") as tmp:
         work = Path(tmp)
         for country, adapter in COUNTRIES.items():
             try:
-                result = adapter(session, today=today)
+                result = (adapter(session, today=today, minimum_month=latest_us)
+                          if country == "United States" else adapter(session, today=today))
                 rows, unit = _complete_rows(result, today)
                 filename = country.lower().replace(" ", "_") + ".csv"
                 (work / filename).write_bytes(csv_bytes(rows))
@@ -122,8 +125,12 @@ def fetch_transport_fuels_dashboard(root=ROOT, today=None):
                     "vintage": result["vintage"],
                     "validation_note": result["validation_note"],
                 }
+                if result.get("source_attempts"):
+                    manifest[country]["source_attempts"] = result["source_attempts"]
             except Exception as exc:
                 manifest[country] = {"status": "error", "message": f"{type(exc).__name__}: {str(exc)[:450]}"}
+                if getattr(exc, "source_attempts", None):
+                    manifest[country]["source_attempts"] = exc.source_attempts
         manifest_path = work / "manifest.json"
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
         failures = apply_manifest(manifest_path, root=root, now=datetime.now(timezone.utc))
@@ -135,3 +142,4 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
     print(json.dumps(fetch_transport_fuels_dashboard(args.root), ensure_ascii=False))
+

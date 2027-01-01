@@ -38,7 +38,9 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Test EIA data retention and fallback
-        run: python -m unittest discover -s tests -p test_eia_safe.py
+        run: |
+          python -m unittest discover -s tests -p test_eia_safe.py
+          python -m unittest discover -s tests -p test_eia_transport_fallback.py
 
       - name: Fetch macro, energy, EV, and upstream activity data
         env:
