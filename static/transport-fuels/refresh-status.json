@@ -49,11 +49,23 @@
       "last_data_change_at": "2026-12-29T21:13:27.044579+00:00"
     },
     "Japan": {
-      "status": "error",
-      "latest_month": "2026-07-01",
-      "last_attempt_at": "2027-01-01T04:13:30.359310+00:00",
-      "last_success_at": null,
-      "message": "ValueError: METI workbooks yielded no validated rows: METI workbook has no validated Domestic Sales gasoline/jet fuel/gas oil rows"
+      "status": "ok",
+      "latest_month": "2026-10-01",
+      "last_attempt_at": "2027-01-01T04:50:08.838493+00:00",
+      "last_success_at": "2027-01-01T04:50:08.838493+00:00",
+      "message": "Validated official source; new months and revisions checked.",
+      "source_urls": [
+        "https://www.e-stat.go.jp/stat-search/files?layout=dataset&toukei=00551020",
+        "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040554647&fileKind=0",
+        "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040307846&fileKind=0",
+        "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040174681&fileKind=0",
+        "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032265815&fileKind=0",
+        "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032112516&fileKind=0"
+      ],
+      "vintage": "METI final Petroleum Statistics release 2026-12-14; data through 2026-10.",
+      "validation_note": "Exact product monthly overview 国内向販売 level, gasoline/jet fuel oil/gas oil kl columns; latest 3477772.0, 442231.0, 2623883.0 kl.",
+      "source_extract_sha256": "770a802f5e65313cd6896850861c6c79724e8ddb2082927d81804e1a8158f595",
+      "last_data_change_at": "2027-01-01T04:50:08.838493+00:00"
     },
     "Mexico": {
       "status": "ok",
@@ -141,5 +153,5 @@
     }
   },
   "configured_at": "2026-09-12T03:52:17.741309+00:00",
-  "last_partial_run_at": "2027-01-01T04:09:16.525381+00:00"
+  "last_partial_run_at": "2027-01-01T04:50:08.838493+00:00"
 }

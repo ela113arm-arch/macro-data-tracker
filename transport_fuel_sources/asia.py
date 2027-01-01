@@ -21,8 +21,6 @@ from . import PRODUCTS, START, iso_month, parse_number, validate_rows
 PPAC_PAGE = "https://ppac.gov.in/consumption/products-wise"
 PPAC_DATA = "https://ppac.gov.in/AjaxController/getConsumptionPetroleumProductsData"
 KNOC_URL = "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp"
-METI_PAGE = "https://www.meti.go.jp/english/statistics/tyo/sekiyuso/index.html"
-METI_ESTAT = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040491293&fileKind=0"
 KNOC_CODES = ("B000", "C000", "D000", "E000", "F000", "G000", "H000", "J000", "L000", "N000", "I000", "M000", "K000", "O000", "S000")
 
 
@@ -134,116 +132,119 @@ def fetch_india(session, today=None):
     }
 
 
-def _norm(value):
-    text = "" if value is None or (isinstance(value, float) and pd.isna(value)) else str(value)
-    text = unicodedata.normalize("NFKD", text).casefold()
-    return " ".join(text.replace("\u00a0", " ").split())
-
-
-def _japan_month(value):
-    if isinstance(value, (datetime, date, pd.Timestamp)):
-        return value.date().replace(day=1).isoformat() if hasattr(value, "date") else value.replace(day=1).isoformat()
-    text = str(value).strip().replace("年", "-").replace("月", "")
-    m = re.search(r"(20\d{2})\s*[-/.]\s*(\d{1,2})", text)
-    if m:
-        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-01"
-    return None
+ESTAT_JAPAN_CATALOG = "https://www.e-stat.go.jp/stat-search/files?layout=dataset&toukei=00551020"
 
 
 def _japan_rows(content, today=None):
-    """Extract domestic-sales rows from a METI historical/current workbook."""
-    try:
-        book = pd.ExcelFile(io.BytesIO(content))
-    except Exception as exc:
-        raise ValueError(f"Unable to read METI petroleum workbook: {exc}") from exc
+    """Parse the official product monthly table's exact domestic-sales level rows."""
+    book = pd.ExcelFile(io.BytesIO(content))
+    sheets = [name for name in book.sheet_names if name.startswith("需給概要（時系列表")]
+    if len(sheets) != 1:
+        raise ValueError("e-Stat product monthly workbook lacks the overview sheet")
+    raw = pd.read_excel(book, sheet_name=sheets[0], header=None)
+    labels = {
+        "date": "データ年月", "category": "区分名",
+        "gasoline": "ガソリン量(kl)", "jet_fuel": "ジェット燃料油量(kl)", "diesel": "軽油量(kl)",
+    }
+    def norm(value):
+        return unicodedata.normalize("NFKC", str(value)).strip()
+    cols = None
+    for index, row in raw.head(15).iterrows():
+        available = {norm(v): i for i, v in enumerate(row)}
+        if all(label in available for label in labels.values()):
+            cols = {k: available[label] for k, label in labels.items()}
+            break
+    if cols is None:
+        raise ValueError("e-Stat product monthly overview labels/kl units changed")
     found = {}
-    for sheet in book.sheet_names:
-        raw = pd.read_excel(book, sheet_name=sheet, header=None)
-        month_cols = {}
-        for _, row in raw.iterrows():
-            for col, value in enumerate(row):
-                period = _japan_month(value)
-                if period:
-                    month_cols[col] = period
-        if not month_cols:
+    cutoff = _last_completed(today).isoformat()
+    for _, row in raw.iloc[index + 1:].iterrows():
+        if norm(row.iloc[cols["category"]]) != "国内向販売":
             continue
-        all_text = " ".join(_norm(v) for v in raw.to_numpy().ravel() if pd.notna(v))
-        domestic = ("国内販売" in all_text) or ("domestic sales" in all_text) or ("domestic sale" in all_text)
-        if not domestic:
+        month = norm(row.iloc[cols["date"]])
+        if not re.fullmatch(r"20[0-9]{2}(0[1-9]|1[0-2])", month):
+            raise ValueError(f"Unexpected e-Stat monthly date: {month}")
+        period = f"{month[:4]}-{month[4:]}-01"
+        if not START <= period <= cutoff:
             continue
-        targets = {"ガソリン": "gasoline", "gasoline": "gasoline", "ジェット燃料": "jet_fuel", "jet fuel": "jet_fuel", "航空タービン燃料": "jet_fuel", "軽油": "diesel", "gas oil": "diesel", "gasoil": "diesel"}
-        candidate = {}
-        for index, row in raw.iterrows():
-            label = " ".join(_norm(v) for v in row.iloc[: min(6, len(row))] if pd.notna(v))
-            product = next((mapped for name, mapped in targets.items() if name in label), None)
-            if not product or product in candidate:
-                continue
-            # Product rows can be below a section label; a domestic marker in
-            # the nearby rows confirms this is the sales section.
-            nearby = " ".join(_norm(v) for v in raw.iloc[max(0, index - 5): index + 1].to_numpy().ravel() if pd.notna(v))
-            if "国内販売" not in nearby and "domestic sales" not in nearby and "domestic sale" not in nearby:
-                continue
-            values = {period: parse_number(row.iloc[col]) for col, period in month_cols.items() if col < len(row)}
-            candidate[product] = values
-        if set(candidate) != set(PRODUCTS):
-            continue
-        for period in set.intersection(*(set(v) for v in candidate.values())):
-            values = {product: candidate[product].get(period) for product in PRODUCTS}
-            if all(value is not None for value in values.values()):
-                found[period] = {"date": period, **values}
+        values = {product: parse_number(row.iloc[cols[product]]) for product in PRODUCTS}
+        if any(v is None or v < 0 for v in values.values()) or period in found:
+            raise ValueError(f"Missing, negative or duplicate e-Stat domestic sales row: {period}")
+        found[period] = {"date": period, **values}
     if not found:
-        raise ValueError("METI workbook has no validated Domestic Sales gasoline/jet fuel/gas oil rows")
-    cutoff = _last_completed(today)
-    for period in list(found):
-        if date.fromisoformat(period) > cutoff:
-            del found[period]
-    return validate_rows(found.values(), "kl")
+        raise ValueError("e-Stat product monthly overview has no domestic sales levels")
+    return sorted(found.values(), key=lambda row: row["date"])
 
 
-def _meti_links(html):
-    links = re.findall(r"href\s*=\s*[\"']([^\"']+\.(?:xlsx?|xlsm)(?:\?[^\"']*)?)[\"']", html, flags=re.I)
-    links = [urljoin(METI_PAGE, x) for x in links]
-    # Prefer the historical workbook and current reports; exclude unrelated
-    # statistics linked from the same landing page.
-    selected = [x for x in links if re.search(r"seki|oil|petroleum|jikei|history|kakuhou|sokuhou", x, re.I)]
-    return list(dict.fromkeys(selected or links))
+def _japan_catalog(content):
+    """Use official final product-month attachments, not time-series or annual tables."""
+    entries = {}
+    soup = BeautifulSoup(content, "html.parser")
+    for anchor in soup.find_all("a", href=True):
+        if "fileKind=0" not in anchor["href"] or "statInfId=" not in anchor["href"]:
+            continue
+        item = anchor
+        for _ in range(4):
+            item = item.parent
+            if item is None:
+                break
+        if item is None:
+            continue
+        label = " ".join(item.get_text(" ", strip=True).split())
+        m = re.search(r"調査年月 (20[0-9]{2})年([0-9]{1,2})月 公開（更新）日 (20[0-9]{2}-[0-9]{2}-[0-9]{2})", label)
+        if not m or "確報" not in label or "製品月表" not in label:
+            continue
+        period = f"{m[1]}-{int(m[2]):02d}-01"
+        url = urljoin(ESTAT_JAPAN_CATALOG, anchor["href"])
+        if period not in entries or m[3] > entries[period][0]:
+            entries[period] = (m[3], url)
+    return entries
 
 
 def fetch_japan(session, today=None):
-    try:
-        landing = _get(session, METI_PAGE)
-        links = _meti_links(landing.text)
-    except Exception:
-        links = [METI_ESTAT]
-    if not links:
-        links = [METI_ESTAT]
-    if not links:
-        raise ValueError("METI petroleum statistics page has no workbook links")
+    # Each final workbook contains the reported month and 15 prior months.
+    # Discover the latest vintage and walk backwards only as needed; newer
+    # overlapping final rows win. Check continuity after combining workbooks.
+    catalog = {}
     merged = {}
     used = []
-    errors = []
-    # Final/revised reports sort first so overlap retains the final vintage.
-    links.sort(key=lambda u: (0 if re.search(r"kakuhou|final|確報|histor", u, re.I) else 1, u))
-    for url in links:
-        try:
-            content = _get(session, url).content
-            rows = _japan_rows(content, today)
-        except Exception as exc:
-            errors.append(str(exc))
-            continue
-        used.append(url)
+    page = 0
+    wanted = None
+    cutoff = _last_completed(today).isoformat()
+    while True:
+        if wanted is None or wanted not in catalog:
+            page += 1
+            if page > 10:
+                raise ValueError("e-Stat catalog did not cover the full monthly history")
+            url = ESTAT_JAPAN_CATALOG + f"&page={page}"
+            entries = _japan_catalog(_get(session, url).content)
+            if not entries or not (set(entries) - set(catalog)):
+                raise ValueError("e-Stat final product monthly catalog exhausted")
+            catalog.update({period: item for period, item in entries.items() if period <= cutoff})
+            if wanted is None:
+                wanted = max(catalog)
+            if wanted not in catalog:
+                continue
+        release, url = catalog[wanted]
+        rows = _japan_rows(_get(session, url).content, today)
+        if rows[-1]["date"] != wanted:
+            raise ValueError(f"e-Stat report month {wanted} does not match workbook")
         for row in rows:
             merged.setdefault(row["date"], row)
-    if not merged:
-        raise ValueError("METI workbooks yielded no validated rows: " + (errors[-1] if errors else "unknown format"))
+        used.append(url)
+        first = rows[0]["date"]
+        if first <= START:
+            break
+        y, m = map(int, first[:7].split("-"))
+        wanted = f"{y - (m == 1):04d}-{12 if m == 1 else m - 1:02d}-01"
     rows = validate_rows(merged.values(), "kl")
     latest = rows[-1]["date"][:7]
+    latest_release = catalog[rows[-1]["date"]][0]
     return {
-        "rows": rows,
-        "native_unit": "kl",
-        "source_urls": [METI_PAGE, *used],
-        "vintage": f"METI Petroleum Statistics retrieved {_today(today).isoformat()}; data through {latest}.",
-        "validation_note": f"Domestic Sales only; gasoline, jet fuel and gas oil labels validated in workbook. Final native row {latest}: {rows[-1]['gasoline']}, {rows[-1]['jet_fuel']}, {rows[-1]['diesel']} kl; preliminary overlap retained only where no final row exists.",
+        "rows": rows, "native_unit": "kl",
+        "source_urls": [ESTAT_JAPAN_CATALOG, *used],
+        "vintage": f"METI final Petroleum Statistics release {latest_release}; data through {latest}.",
+        "validation_note": f"Exact product monthly overview 国内向販売 level, gasoline/jet fuel oil/gas oil kl columns; latest {rows[-1]['gasoline']}, {rows[-1]['jet_fuel']}, {rows[-1]['diesel']} kl.",
     }
 
 
@@ -329,3 +330,4 @@ def fetch_south_korea(session, today=None):
         "vintage": f"KNOC Petronet KDCQ0200 retrieved {_today(today).isoformat()}; data through {latest}.",
         "validation_note": f"KDCQ0200 monthly national product extract; returned headers confirm gasoline 휘발유, aviation fuel 항공유 and diesel 경유 positions for requested product codes. Final native row {latest}: {rows[-1]['gasoline']}, {rows[-1]['jet_fuel']}, {rows[-1]['diesel']} thousand barrels.",
     }
+
