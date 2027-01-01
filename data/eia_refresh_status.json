@@ -1,76 +1,76 @@
 {
-  "checked_at_utc": "2027-01-01T02:32:23.461686+00:00",
+  "checked_at_utc": "2027-01-01T03:58:50.598315+00:00",
   "series": {
     "NG.NW2_EPG0_SWO_R48_BCF.weekly": {
       "source": "public_bulk",
       "latest": "2026-12-25"
     },
     "PET.MCREXUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MCRFPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MCRIMUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MCRRIUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MCRSCUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MCRUA_NUS_2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MDIEXUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MDIIMUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MDIRPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MDISCUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MDIUPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MKJEXUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MKJIMUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MKJRPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MKJSCUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.MKJUPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
+      "source": "public_bulk",
+      "latest": "2026-09"
     },
     "PET.WCESTP11.weekly": {
-      "source": "public_bulk",
+      "source": "api",
       "latest": "2026-12-25"
     },
     "PET.WCESTP21.weekly": {
@@ -150,7 +150,7 @@
       "latest": null
     },
     "PET.WCRIMUS2.weekly": {
-      "source": "public_bulk",
+      "source": "api",
       "latest": "2026-12-25"
     },
     "PET.WCRRIP12.weekly": {
@@ -388,10 +388,6 @@
     "STEO.DUCSR48.monthly": {
       "source": "public_bulk",
       "latest": "2026-11"
-    },
-    "PET.MGFUPUS2.monthly": {
-      "source": "public_history",
-      "latest": "2026-10"
     }
   }
 }
