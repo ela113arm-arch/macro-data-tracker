@@ -1187,10 +1187,10 @@ def fetch_ppi():
         'ppi_all': 'PPIACO',            # PPI All Commodities
         'ppi_final_demand': 'PPIFIS',   # PPI Final Demand
         'ppi_core': 'PPIFES',           # PPI Final Demand less foods & energy
-        'ppi_foods': 'PPIFCF',          # PPI Final Demand Foods
-        'ppi_energy': 'PPIFCG',         # PPI Final Demand Energy
-        'ppi_goods': 'PPIFGS',          # PPI Final Demand Goods
-        'ppi_services': 'PPIFSS',       # PPI Final Demand Services
+        'ppi_foods': 'PPIDFS',          # PPI Final Demand Foods
+        'ppi_energy': 'PPIDES',         # PPI Final Demand Energy
+        'ppi_goods': 'PPIDGS',          # PPI Final Demand Goods
+        'ppi_services': 'PPIDSS',       # PPI Final Demand Services
         'ppi_construction': 'PPIFCN',   # PPI Final Demand Construction
     }
 
@@ -1214,7 +1214,13 @@ def fetch_ppi():
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
-    df.to_csv(DATA_DIR / 'ppi.csv', index=False)
+    output = DATA_DIR / 'ppi.csv'
+    required = ['ppi_all','ppi_final_demand','ppi_core','ppi_foods','ppi_energy','ppi_goods','ppi_services']
+    if any(col not in df or df[col].notna().sum() < 130 for col in required):
+        print("  PPI pull incomplete; preserving prior file")
+        return pd.read_csv(output) if output.exists() else pd.DataFrame()
+    df = preserve_history(df, output, ['date'], keep_latest_monthly_vintage=True)
+    atomic_csv(df, output)
     print(f"  Saved {len(df)} rows to ppi.csv")
     return df
 
@@ -1608,7 +1614,7 @@ def fetch_housing():
     series = {
         'housing_starts': 'HOUST',              # Housing Starts (thousands, SAAR)
         'building_permits': 'PERMIT',           # Building Permits (thousands, SAAR)
-        'existing_home_sales': 'EXHOSLUSM495S', # Existing Home Sales (millions, SAAR)
+        'existing_home_sales': 'EXHOSLUSM495S', # Existing Home Sales (units, SAAR)
         'new_home_sales': 'HSN1F',              # New Home Sales (thousands, SAAR)
         'median_home_price': 'MSPUS',           # Median Sales Price of Houses Sold
         'case_shiller': 'CSUSHPINSA',           # Case-Shiller Home Price Index
@@ -1630,7 +1636,9 @@ def fetch_housing():
 
     # Calculate YoY change for Case-Shiller
     if 'case_shiller' in df.columns:
-        df['case_shiller_yoy'] = df['case_shiller'].pct_change(12) * 100
+        cs = df.dropna(subset=['case_shiller']).set_index('date')['case_shiller']
+        prior = (df['date'] - pd.DateOffset(years=1)).map(cs)
+        df['case_shiller_yoy'] = (df['case_shiller'] / prior - 1) * 100
 
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
@@ -1962,86 +1970,23 @@ def fetch_baltic_dry():
 
 
 def fetch_days_of_supply():
-    """Calculate days of supply for petroleum products using inventory and demand data"""
-    print("Fetching days of supply data...")
+    """Publish official four-week-demand days of supply with complete historical comparisons."""
+    from eia_days_supply import fetch_official_days_supply
 
-    # Read existing inventory and weekly balance data
-    inv_file = DATA_DIR / 'petroleum_inventories.csv'
-    balance_file = DATA_DIR / 'weekly_balance.csv'
-
-    if not inv_file.exists() or not balance_file.exists():
-        print("  Missing required data files - run petroleum fetch first")
-        return pd.DataFrame()
-
-    inv_df = pd.read_csv(inv_file)
-    balance_df = pd.read_csv(balance_file)
-
-    # Normalize column names - weekly_balance uses 'period', inventories uses 'date'
-    if 'period' in balance_df.columns:
-        balance_df = balance_df.rename(columns={'period': 'date'})
-
-    # Pivot weekly balance data - each row has product column with values like 'crude_US'
-    # demand is in 'refinery_input' for crude, 'product_supplied' for products
-    products_config = {
-        'crude_US': {'inv_col': 'crude_US', 'balance_product': 'crude_US', 'demand_col': 'refinery_input'},
-        'gasoline_US': {'inv_col': 'total_gasoline_US', 'balance_product': 'gasoline_US', 'demand_col': 'product_supplied'},
-        'distillate_US': {'inv_col': 'distillate_US', 'balance_product': 'distillate_US', 'demand_col': 'product_supplied'},
-    }
-
-    results = []
-    for date in inv_df['date'].unique():
-        inv_row = inv_df[inv_df['date'] == date]
-
-        if inv_row.empty:
-            continue
-
-        row_data = {'date': date}
-
-        for product, cols in products_config.items():
-            # Get inventory value directly from inventory dataframe (wide format)
-            inv_val = inv_row[cols['inv_col']].values[0] if cols['inv_col'] in inv_row.columns else None
-
-            # Get demand from weekly balance (long format - need to filter by product)
-            bal_product = balance_df[(balance_df['date'] == date) & (balance_df['product'] == cols['balance_product'])]
-            demand_val = None
-            if not bal_product.empty and cols['demand_col'] in bal_product.columns:
-                demand_val = bal_product[cols['demand_col']].values[0]
-
-            if inv_val and demand_val and pd.notna(inv_val) and pd.notna(demand_val) and demand_val > 0:
-                # Inventory is in million barrels, demand is in MMbpd
-                # Days of supply = inventory / daily demand
-                days = inv_val / demand_val
-                row_data[f'{product}_days'] = round(days, 1)
-                row_data[f'{product}_inv'] = inv_val
-                row_data[f'{product}_demand'] = demand_val
-
-        if len(row_data) > 1:
-            results.append(row_data)
-
-    if not results:
-        print("  No days of supply data calculated")
-        return pd.DataFrame()
-
-    df = pd.DataFrame(results)
-    df['date'] = pd.to_datetime(df['date'])
-    df = df.sort_values('date')
-
-    # Calculate 5-year averages for each week of year
-    df['week'] = df['date'].dt.isocalendar().week
-    df['year'] = df['date'].dt.year
-
-    for product in products_config.keys():
-        days_col = f'{product}_days'
-        if days_col in df.columns:
-            # Calculate 5-year average by week
-            five_yr_avg = df[df['year'] < df['year'].max()].groupby('week')[days_col].mean()
-            df[f'{product}_days_5yr_avg'] = df['week'].map(five_yr_avg)
-            df[f'{product}_days_vs_avg'] = df[days_col] - df[f'{product}_days_5yr_avg']
-
-    df = preserve_history(df, DATA_DIR / 'days_of_supply.csv', ['date']).sort_values('date')
-    atomic_csv(df, DATA_DIR / 'days_of_supply.csv')
-    print(f"  Saved {len(df)} rows to days_of_supply.csv")
-    return df
+    output = DATA_DIR / 'days_of_supply.csv'
+    try:
+        df = fetch_official_days_supply()
+        inventory = pd.read_csv(DATA_DIR / 'petroleum_inventories.csv')
+        expected = pd.to_datetime(inventory['date']).max()
+        if df['date'].max() < expected:
+            raise ValueError("Official days-of-supply history is behind weekly inventories")
+        # Do not merge the old one-week-demand proxy into official history.
+        atomic_csv(df, output)
+        print(f"  Saved {len(df)} official EIA days-of-supply rows")
+        return df
+    except Exception as exc:
+        print(f"  Days-of-supply refresh unavailable: {exc}; preserving prior file")
+        return pd.read_csv(output) if output.exists() else pd.DataFrame()
 
 
 def fetch_crack_spreads():
@@ -2356,8 +2301,11 @@ def fetch_wti_weekly_close():
         wti_daily = wti_raw['Close']
     wti_daily = wti_daily.copy()
     wti_daily.index = pd.to_datetime(wti_daily.index).tz_localize(None)
-    wti_weekly = wti_daily[wti_daily.index >= UPSTREAM_START_DATE].dropna().resample('W-FRI').last().dropna()
-    return pd.DataFrame({'date': wti_weekly.index, 'wti': wti_weekly.values})
+    observed = wti_daily[wti_daily.index >= UPSTREAM_START_DATE].dropna()
+    frame = pd.DataFrame({'wti': observed, 'wti_observation_date': observed.index})
+    weekly = frame.resample('W-FRI').last().dropna(subset=['wti'])
+    weekly['wti_observation_date'] = pd.to_datetime(weekly['wti_observation_date']).dt.strftime('%Y-%m-%d')
+    return weekly.rename_axis('date').reset_index()
 
 
 def add_normalized_column(frame, source_column, output_column):
@@ -2522,23 +2470,27 @@ def fetch_cftc_positioning():
     df['date'] = pd.to_datetime(df['date'], format='mixed')
     df = df.sort_values('date')
 
-    # Calculate percentile ranks for net positioning (to identify extremes)
+    # Join same-day COT and market observations before feature calculations.
+    # Positioning ranks use a two-calendar-year window of actual COT observations,
+    # ETF ranks use actual trading days, never intervening blank COT rows.
+    df = df.groupby('date', as_index=False).first()
     for contract_key in contracts.keys():
         net_col = f'{contract_key}_mm_net'
         if net_col in df.columns:
-            # Percentile rank over rolling 2-year window
-            df[f'{contract_key}_mm_net_pct_rank'] = df[net_col].rolling(window=104, min_periods=20).apply(
-                lambda x: pd.Series(x).rank(pct=True).iloc[-1] * 100, raw=False
+            positions = df.dropna(subset=[net_col]).set_index('date')[net_col]
+            rank = positions.rolling('730D', min_periods=20).apply(
+                lambda values: values.rank(pct=True).iloc[-1]*100
             )
+            df[f'{contract_key}_mm_net_pct_rank'] = df['date'].map(rank)
 
-    # Calculate ETF volume percentiles
     for etf in ['uso', 'ung']:
         vol_col = f'{etf}_volume'
         if vol_col in df.columns:
-            df[f'{etf}_vol_ma20'] = df[vol_col].rolling(window=20, min_periods=1).mean()
-            df[f'{etf}_vol_pct'] = df[vol_col].rolling(window=252, min_periods=20).apply(
-                lambda x: pd.Series(x).rank(pct=True).iloc[-1] * 100, raw=False
-            )
+            volume = df.dropna(subset=[vol_col]).set_index('date')[vol_col]
+            df[f'{etf}_vol_ma20'] = df['date'].map(volume.rolling(20,min_periods=1).mean())
+            df[f'{etf}_vol_pct'] = df['date'].map(volume.rolling(252,min_periods=20).apply(
+                lambda values: values.rank(pct=True).iloc[-1]*100
+            ))
 
     df['year'] = df['date'].dt.year
     df['week'] = df['date'].dt.isocalendar().week

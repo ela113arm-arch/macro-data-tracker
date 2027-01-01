@@ -1,14 +1,14 @@
-# SPR release tracker - Nov 2026
+# SPR release tracker - Dec 2026
 
-Refreshed: 2027-01-01 03:53 UTC
+Refreshed: 2027-01-01 03:58 UTC
 
 ## Headline
 
-Public DOE award PDFs total 174.11 MMbbl gross, including previously offered barrels; the announced target is 172.0 MMbbl. The latest EIA SPR inventory is 270.5 MMbbl for week ending 2026-11-27, which EIA would normally publish around 2026-12-02.
+Public DOE award PDFs total 174.11 MMbbl gross, including previously offered barrels; the announced target is 172.0 MMbbl. The latest EIA SPR inventory is 255.7 MMbbl for week ending 2026-12-25, which EIA would normally publish around 2026-12-30.
 
 ## Current Month
 
-Nov 2026: planned RFP rows 21.00 MMbbl, awards 0.00 MMbbl, EIA observed drawdown 11.73 MMbbl.
+Dec 2026: planned RFP rows 29.00 MMbbl, awards 0.00 MMbbl, EIA observed drawdown 14.72 MMbbl.
 
 ## Planned Rows
 

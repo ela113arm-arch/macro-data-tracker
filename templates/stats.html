@@ -237,7 +237,9 @@
             main { padding: 16px; }
             .cards { grid-template-columns: 1fr; }
             .two-col { grid-template-columns: 1fr; }
-            .value { font-size: 21px; }
+            .value { font-size: 21px; white-space: normal; overflow-wrap: anywhere; }
+            .footnotes span, .subhead, .header-meta, .hint, .feature-key { overflow-wrap: anywhere; min-width: 0; }
+            .feature-key { font-size: 12px; color: #475569; }
         }
     </style>
 </head>
@@ -245,7 +247,7 @@
     <header>
         <div>
             <h1>Brent Forward Modeling Dashboard</h1>
-            <div class="subhead">Standalone COT Tuesday-aligned exploratory model. Predictors exclude direct oil-price levels and returns.</div>
+            <div class="subhead">Tuesday-to-Tuesday Yahoo BZ=F generic Brent futures close model (not settlement). WTI-only positioning fallback while ICE Brent COT is unavailable. Predictors exclude direct oil-price levels and returns.</div>
         </div>
         <div class="header-meta">
             <div id="asOf">Loading...</div>
@@ -265,7 +267,7 @@
                 <div class="card">
                     <div class="label">Predicted Next Change</div>
                     <div class="value" id="prediction">--</div>
-                    <div class="hint">$/bbl, next COT week</div>
+                    <div class="hint">$/bbl, next Tuesday</div>
                 </div>
                 <div class="card">
                     <div class="label">Up Probability</div>
@@ -293,7 +295,7 @@
                 <section class="panel span-7">
                     <h2>Next-Week Forecast</h2>
                     <div id="forecastChart" class="chart"></div>
-                    <div class="hint">Bars are realized weekly Brent changes over the walk-forward window. The diamond is the selected forecast for the next COT week; the whisker shows historical RMSE, not a confidence interval.</div>
+                    <div class="hint">Bars are realized weekly Brent changes over the walk-forward window. The diamond is the selected forecast for the next Tuesday; the whisker shows historical RMSE, not a confidence interval.</div>
                 </section>
                 <section class="panel span-5">
                     <h2>Model Consensus</h2>
@@ -354,6 +356,7 @@
                 <section class="panel span-7">
                     <h2>Lag Correlation Scan</h2>
                     <div id="lagHeatmap" class="chart tall"></div>
+                    <details id="lagFeatureKey" class="feature-key" hidden><summary>Feature numbers and correlation scale</summary><div>Red −1 · white 0 · green +1</div><ol id="lagFeatureNames"></ol></details>
                 </section>
                 <section class="panel span-5">
                     <h2>Composite Factor Dashboard</h2>
@@ -479,7 +482,7 @@
             const regime = (data.clusters?.stats || []).find(row => row.is_current);
             const pred = signal.ensemble_prediction ?? signal.best_model_prediction;
 
-            document.getElementById('asOf').textContent = `As of ${signal.as_of_date || '--'} | Target date ${summary.next_target_date || '--'}`;
+            document.getElementById('asOf').textContent = `As of ${signal.as_of_date || '--'} | Target date ${summary.next_target_date || '--'} | ${signal.positioning_mode || ''}`;
             document.getElementById('direction').innerHTML = `<span class="pill ${signal.direction === 'Up' ? 'green' : signal.direction === 'Down' ? 'red' : ''}">${fmt.html(signal.direction || '--')}</span>`;
             document.getElementById('bestModel').textContent = signal.best_regression_model || '--';
             document.getElementById('prediction').textContent = fmt.signed(pred, 2);
@@ -769,7 +772,7 @@
             const rfRows = (data.rf_feature_importance || []).slice(0, 18).reverse();
             Plotly.newPlot('rfImportance', [{
                 x: rfRows.map(row => row.importance),
-                y: rfRows.map(row => fmt.shortFeature(row.feature)),
+                y: rfRows.map(row => fmt.shortFeature(row.feature).replaceAll("_", " ")),
                 type: 'bar',
                 orientation: 'h',
                 marker: { color: accent.blue },
@@ -785,7 +788,7 @@
             const contribRows = (data.linear_contributions || []).slice(0, 18).reverse();
             Plotly.newPlot('linearContrib', [{
                 x: contribRows.map(row => row.contribution),
-                y: contribRows.map(row => fmt.shortFeature(row.feature)),
+                y: contribRows.map(row => fmt.shortFeature(row.feature).replaceAll("_", " ")),
                 type: 'bar',
                 orientation: 'h',
                 marker: { color: contribRows.map(row => (row.contribution || 0) >= 0 ? accent.green : accent.clay) },
@@ -802,20 +805,28 @@
         function renderLagAndGroups(data) {
             const rows = (data.relationships || []).slice(0, 25);
             const z = rows.map(row => [row.lag0_corr, row.lag1_corr, row.lag2_corr, row.lag3_corr, row.lag4_corr]);
+            const phone = window.matchMedia('(max-width: 600px)').matches;
+            const rowNames = rows.map(row => fmt.shortFeature(row.feature));
+            const labels = phone ? rows.map((_, index) => String(index + 1)) : rowNames;
+            document.getElementById('lagFeatureKey').hidden = !phone;
+            document.getElementById('lagFeatureNames').innerHTML = rows.map(row => `<li>${fmt.html(row.feature)}</li>`).join('');
             Plotly.newPlot('lagHeatmap', [{
                 z,
                 x: ['0', '1', '2', '3', '4'],
-                y: rows.map(row => fmt.shortFeature(row.feature)),
+                y: labels,
+                customdata: rows.map(row => Array(5).fill(row.feature)),
+                showscale: !phone,
                 type: 'heatmap',
                 colorscale: [[0, '#b35543'], [0.5, '#f8fafc'], [1, '#2f7d5f']],
                 zmin: -1,
                 zmax: 1,
-                hovertemplate: 'Lag %{x} weeks<br>%{y}<br>Corr %{z:.2f}<extra></extra>'
+                hovertemplate: 'Lag %{x} weeks<br>%{customdata}<br>Corr %{z:.2f}<extra></extra>'
             }], {
                 ...baseLayout,
-                margin: { l: 190, r: 18, t: 8, b: 42 },
-                xaxis: { ...baseLayout.xaxis, title: 'Feature lag in COT weeks' },
-                yaxis: { ...baseLayout.yaxis, automargin: true }
+                margin: { l: phone ? 32 : 190, r: 18, t: 8, b: 42 },
+                height: phone ? Math.max(420, rows.length * 19 + 60) : 420,
+                xaxis: { ...baseLayout.xaxis, title: 'Feature lag (weeks)' },
+                yaxis: { ...baseLayout.yaxis, type: 'category', automargin: true }
             }, config);
 
             const groups = data.group_summary || [];

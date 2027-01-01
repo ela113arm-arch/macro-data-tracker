@@ -1763,7 +1763,7 @@
                     </div>
                     <div class="card-body">
                         <div id="crude-dos-chart" class="chart"><div class="loading">Loading...</div></div>
-                        <div class="chart-desc">Current vs 5-year average days of supply</div>
+                        <div class="chart-desc">EIA four-week demand basis vs prior five years</div>
                     </div>
                 </div>
                 <div class="card">
@@ -1773,7 +1773,7 @@
                     </div>
                     <div class="card-body">
                         <div id="gasoline-dos-chart" class="chart"><div class="loading">Loading...</div></div>
-                        <div class="chart-desc">Current vs 5-year average days of supply</div>
+                        <div class="chart-desc">EIA four-week demand basis vs prior five years</div>
                     </div>
                 </div>
                 <div class="card">
@@ -1783,7 +1783,7 @@
                     </div>
                     <div class="card-body">
                         <div id="distillate-dos-chart" class="chart"><div class="loading">Loading...</div></div>
-                        <div class="chart-desc">Current vs 5-year average days of supply</div>
+                        <div class="chart-desc">EIA four-week demand basis vs prior five years</div>
                     </div>
                 </div>
             </div>
@@ -4877,19 +4877,20 @@
                 const data = await res.json();
                 if (!data.length || data.error) return;
 
-                const dates = data.map(d => d.date);
+                const recent = data.filter(d => d.date >= new Date(Date.parse(data.at(-1).date) - 2 * 365 * 86400000).toISOString().slice(0,10));
+                const dates = recent.map(d => d.date);
 
                 // Helper to create days of supply chart
                 const createDOSChart = (chartId, daysCol, avgCol) => {
-                    const hasDays = data.some(d => finiteNumberOrNull(d[daysCol]) !== null);
+                    const hasDays = recent.some(d => finiteNumberOrNull(d[daysCol]) !== null);
                     if (!hasDays) return;
 
-                    const hasAvg = data.some(d => finiteNumberOrNull(d[avgCol]) !== null);
+                    const hasAvg = recent.some(d => finiteNumberOrNull(d[avgCol]) !== null);
                     const traces = [
-                        { x: dates, y: data.map(d => finiteNumberOrNull(d[daysCol])), name: 'Current', line: { color: '#1a2942', width: 2 } }
+                        { x: dates, y: recent.map(d => finiteNumberOrNull(d[daysCol])), name: 'Current', line: { color: '#1a2942', width: 2 } }
                     ];
                     if (hasAvg) {
-                        traces.push({ x: dates, y: data.map(d => finiteNumberOrNull(d[avgCol])), name: '5yr Avg', line: { color: '#64748b', width: 1.5, dash: 'dash' } });
+                        traces.push({ x: dates, y: recent.map(d => finiteNumberOrNull(d[avgCol])), name: '5yr Avg', line: { color: '#64748b', width: 1.5, dash: 'dash' } });
                     }
 
                     Plotly.newPlot(chartId, traces, {
@@ -5303,6 +5304,7 @@
                     .map(row => ({
                         ...row,
                         wti: parseNumber(row.wti),
+                        wti_observation_date: row.wti_observation_date || null,
                         frac_spreads: parseNumber(row.frac_spreads),
                         frac_spreads_ma4: parseNumber(row.frac_spreads_ma4),
                         frac_spreads_index: parseNumber(row.frac_spreads_index),
@@ -5360,27 +5362,31 @@
                     }
                 ].filter(series => hasFinite(series.indexField));
 
-                const activityTraces = activitySeries.map(series => ({
-                    x: rows.map(row => row.date),
-                    y: rows.map(row => Number.isFinite(row[series.indexField]) ? row[series.indexField] : null),
-                    customdata: rows.map(row => Number.isFinite(row[series.rawField]) ? row[series.rawField] : null),
+                const activityTraces = activitySeries.map(series => {
+                    const observed = rows.filter(row => Number.isFinite(row[series.indexField]));
+                    return {
+                    x: observed.map(row => row.date),
+                    y: observed.map(row => row[series.indexField]),
+                    customdata: observed.map(row => row[series.rawField]),
                     name: series.name,
                     type: 'scatter',
                     mode: 'lines',
                     connectgaps: false,
                     line: { color: series.color, width: 2.4 },
                     hovertemplate: `${series.hover}<br>%{x}<br>Index: %{y:.1f}<br>Raw: %{customdata:,.0f}<extra></extra>`
-                }));
+                }; });
 
+                const wtiRows = rows.filter(row => Number.isFinite(row.wti));
                 const wtiTrace = hasFinite('wti') ? {
-                        x: rows.map(row => row.date),
-                        y: rows.map(row => Number.isFinite(row.wti) ? row.wti : null),
-                        name: `WTI (${wtiLabel})`,
+                        x: wtiRows.map(row => row.date),
+                        y: wtiRows.map(row => row.wti),
+                        customdata: wtiRows.map(row => row.wti_observation_date || 'Not recorded'),
+                        name: `WTI generic futures (${wtiLabel})`,
                         type: 'scatter',
                         mode: 'lines',
                         connectgaps: false,
                         line: { color: '#ea580c', width: 2.8 },
-                        hovertemplate: 'WTI<br>%{x}<br>$%{y:.2f}/bbl<extra></extra>'
+                        hovertemplate: 'Yahoo CL=F generic close (not settlement)<br>Week ending %{x}<br>Last quoted date: %{customdata}<br>$%{y:.2f}/bbl<extra></extra>'
                     } : null;
                 if (!activityTraces.length && !wtiTrace) {
                     el.innerHTML = '<div class="loading">Upstream activity data is not available. Run the data refresh to build upstream_activity.csv.</div>';
@@ -6222,15 +6228,16 @@
             try {
                 const res = await fetch('/api/energy/modeling/summary');
                 const data = await res.json();
-                if (data.status === 'unavailable') {
+                if (data.status === 'unavailable' || data.status === 'error') {
                     valueEl.textContent = '--';
                     valueEl.className = 'stat-value';
-                    metaEl.textContent = data.reason || 'Model inputs unavailable';
+                    metaEl.textContent = data.reason || data.build?.error || 'Model inputs unavailable';
                     return;
                 }
                 if (data.status === 'building' || !data.current_signal) {
                     metaEl.textContent = 'Model computing - updates automatically';
                     if (attempt < 30) setTimeout(() => loadBrentSignal(attempt + 1), 10000);
+                    else metaEl.textContent = 'Model build timed out; reload to retry';
                     return;
                 }
                 const sig = data.current_signal;
@@ -6241,7 +6248,7 @@
                     : (sig.direction || '--');
                 valueEl.className = `stat-value ${up ? 'positive' : 'negative'}`;
                 const prob = Number(sig.up_probability);
-                const parts = [sig.direction || '--'];
+                const parts = [sig.direction || '--', sig.positioning_mode ? 'WTI-only' : '', sig.as_of_date || ''].filter(Boolean);
                 if (Number.isFinite(prob)) parts.push(`${Math.round(prob)}% up prob`);
                 if (sig.current_regime_label) parts.push(sig.current_regime_label);
                 if (data.status === 'stale') parts.push('refreshing');

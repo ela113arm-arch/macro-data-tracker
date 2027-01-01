@@ -749,40 +749,28 @@ def build_site_quality(plan: pd.DataFrame | None = None, documents: pd.DataFrame
 
 
 def fetch_eia_spr_weekly(start_date: str = "2026-01-01") -> pd.DataFrame:
-    api_key = API_KEYS.get("EIA") or os.environ.get("EIA_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("EIA_API_KEY is required for live SPR weekly inventory refresh.")
+    """Read the official EIA published history directly; no API key required."""
+    from eia_days_supply import parse_history
 
-    rows: list[dict[str, Any]] = []
-    offset = 0
-    length = 5000
-    session = _session()
-    while True:
-        params = {
-            "api_key": api_key,
-            "frequency": "weekly",
-            "data[0]": "value",
-            "facets[series][]": EIA_SPR_SERIES,
-            "start": start_date,
-            "sort[0][column]": "period",
-            "sort[0][direction]": "asc",
-            "offset": offset,
-            "length": length,
-        }
-        response = session.get(EIA_WSTK_URL, params=params, timeout=45)
-        response.raise_for_status()
-        chunk = response.json().get("response", {}).get("data", [])
-        if not chunk:
-            break
-        rows.extend(chunk)
-        if len(chunk) < length:
-            break
-        offset += length
-        time.sleep(0.2)
-
-    if not rows:
-        raise RuntimeError(f"No EIA rows returned for {EIA_SPR_SERIES}.")
-    return parse_eia_spr_rows(rows)
+    url = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCSSTUS1&f=W"
+    response = _session().get(url, timeout=45)
+    response.raise_for_status()
+    values = parse_history(response.text, EIA_SPR_SERIES)
+    values = values[values.index >= pd.Timestamp(start_date)]
+    expected = pd.date_range(pd.Timestamp(start_date), values.index.max(), freq="W-FRI")
+    if values.empty or not values.index.equals(expected):
+        raise RuntimeError("Incomplete official SPR weekly inventory history")
+    # Reject a shorter publication than the currently accepted series.
+    existing = DATA_DIR / "spr_weekly_inventory.csv"
+    if existing.exists():
+        accepted = pd.to_datetime(pd.read_csv(existing)["date"], errors="coerce").max()
+        if values.index.max() < accepted:
+            raise RuntimeError("Official SPR inventory history is stale")
+    return parse_eia_spr_rows([
+        {"period": day.strftime("%Y-%m-%d"), "value": value, "series": EIA_SPR_SERIES,
+         "series-description": "U.S. Ending Stocks of Crude Oil in SPR (Thousand Barrels)", "units": "MBBL"}
+        for day, value in values.items()
+    ])
 
 
 def parse_eia_spr_rows(rows: list[dict[str, Any]]) -> pd.DataFrame:

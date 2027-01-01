@@ -14,7 +14,7 @@ import sys
 import threading
 import time
 import warnings
-from forecast_rules import FEATURES, available_dates, choose_model
+from forecast_rules import FEATURES, available_dates, choose_model, tuesday_brent_prices, weekly_wti_positions
 
 from flask import Flask, render_template, jsonify, request, Response, abort, send_from_directory
 import numpy as np
@@ -65,6 +65,7 @@ MODELING_BUILD_STATE = {
     'status': 'idle',
     'started_at': None,
     'error': None,
+    'signature': None,
 }
 DATA_SYNC_STATE = {
     'enabled': False,
@@ -83,11 +84,23 @@ def get_cache_key():
     return int(time.time() // CACHE_TTL)
 
 
+MODELING_INPUT_FILES = {
+    'cot_wti_brent_merged.csv', 'cftc_positioning.csv', 'petroleum_inventories.csv',
+    'days_of_supply.csv', 'refinery_runs.csv', 'crack_spreads.csv', 'market_prices.csv',
+    'weekly_balance.csv', 'treasury_yields.csv', 'credit_spreads.csv', 'dxy.csv',
+    'natgas_inventories.csv', 'crude_production.csv', 'cpi.csv', 'ppi.csv',
+    'consumer_sentiment.csv', 'ism_pmi.csv', 'jobless_claims.csv', 'housing.csv',
+    'retail_sales.csv', 'transportation.csv', 'treasury_withholding.csv',
+    'employment.csv', 'jolts.csv',
+}
+
+
 def modeling_data_signature():
-    """Fingerprint of the CSV data directory used to key the modeling cache"""
-    return [['forecast_rules', 2, 0]] + [
-        [path.name, path.stat().st_mtime_ns, path.stat().st_size]
-        for path in sorted(DATA_DIR.glob('*.csv'))
+    """Fingerprint only model inputs; unrelated reports do not retrigger training."""
+    return [['forecast_rules', 5, 0]] + [
+        [name, (DATA_DIR/name).stat().st_mtime_ns, (DATA_DIR/name).stat().st_size]
+        if (DATA_DIR/name).exists() else [name, None, None]
+        for name in sorted(MODELING_INPUT_FILES)
     ]
 
 
@@ -102,7 +115,7 @@ def start_modeling_build(force=False):
         return False
 
     def runner():
-        MODELING_BUILD_STATE.update({'status': 'building', 'started_at': time.time(), 'error': None})
+        MODELING_BUILD_STATE.update({'status': 'building', 'started_at': time.time(), 'error': None, 'signature': modeling_data_signature()})
         try:
             with app.test_client() as client:
                 url = '/api/energy/modeling' + ('?refresh=1' if force else '')
@@ -110,7 +123,7 @@ def start_modeling_build(force=False):
             if res.status_code == 200:
                 MODELING_BUILD_STATE.update({'status': 'ready', 'error': None})
             else:
-                MODELING_BUILD_STATE.update({'status': 'error', 'error': f'Modeling build returned HTTP {res.status_code}'})
+                MODELING_BUILD_STATE.update({'status': 'error', 'error': (res.get_json(silent=True) or {}).get('detail') or f'Modeling build returned HTTP {res.status_code}'})
         except Exception as exc:
             MODELING_BUILD_STATE.update({'status': 'error', 'error': str(exc)})
         finally:
@@ -1119,25 +1132,30 @@ def get_energy_exploration():
     })
 
 
-def cot_model_data_gap():
-    """Don't silently impute missing Brent positioning as a current forecast."""
-    cot = prepare_date_frame(read_dataframe('cot_wti_brent_merged.csv'))
-    if not {'WTI_CME_mm_net', 'BRENT_ICE_mm_net'}.issubset(cot.columns):
-        return 'WTI/Brent positioning unavailable'
-    wti = cot.loc[cot['WTI_CME_mm_net'].notna(), 'date']
-    paired = cot.loc[cot['WTI_CME_mm_net'].notna() & cot['BRENT_ICE_mm_net'].notna(), 'date']
-    if wti.empty or paired.empty:
-        return 'WTI/Brent positioning unavailable'
-    if (wti.max() - paired.max()).days > 14:
-        return f"Brent positioning stale (last paired {paired.max():%Y-%m-%d})"
-    return None
+def brent_model_data_gap():
+    """Forecast needs fresh quoted Brent and CFTC WTI; no ICE data is imputed."""
+    try:
+        prices = tuesday_brent_prices(read_dataframe('crack_spreads.csv'))
+        cot = prepare_date_frame(read_dataframe('cot_wti_brent_merged.csv'))
+        wti = cot.loc[cot['WTI_CME_mm_net'].notna(), 'date']
+        if len(prices) < 110 or wti.empty:
+            return "Brent price or WTI positioning history insufficient"
+        last_anchor = prices.date.max()
+        today = pd.Timestamp.now().normalize()
+        if (today - last_anchor).days > 9:
+            return f"Brent quoted futures close stale (last Tuesday {last_anchor:%Y-%m-%d})"
+        if (last_anchor - wti.max()).days > 14:
+            return f"WTI positioning stale (last observed {wti.max():%Y-%m-%d})"
+        return None
+    except (KeyError, FileNotFoundError, ValueError):
+        return "Required Brent prices or WTI positioning unavailable"
 
 
 @app.route('/api/energy/modeling')
 @safe_endpoint
 def get_energy_modeling():
     """Comprehensive forward-looking Brent modeling dashboard payload."""
-    gap = cot_model_data_gap()
+    gap = brent_model_data_gap()
     if gap:
         response = jsonify({'error':gap})
         response.status_code = 503
@@ -1210,26 +1228,18 @@ def get_energy_modeling():
     }
 
     cot = prepare_date_frame(read_dataframe('cot_wti_brent_merged.csv'))
-    base = cot.rename(columns={
-        'brent_ww': 'y_brent_ww',
-        'brent_close': 'brent_tuesday_close',
-        'wti_close': 'wti_tuesday_close',
-        'wti_ww': 'wti_tuesday_ww',
-    })[
-        [
-            'date', 'y_brent_ww', 'brent_tuesday_close', 'wti_tuesday_close',
-            'wti_tuesday_ww', 'WTI_CME_mm_net', 'BRENT_ICE_mm_net',
-            'COMBINED_mm_net', 'COMBINED_mm_net_ww'
-        ]
-    ].dropna(subset=['date', 'y_brent_ww']).sort_values('date')
-    base['target_brent_ww_fwd_1'] = base['y_brent_ww'].shift(-1)
-    base['target_date'] = base['date'].shift(-1)
-
-    cot_feature_cols = ['WTI_CME_mm_net', 'BRENT_ICE_mm_net', 'COMBINED_mm_net', 'COMBINED_mm_net_ww']
-    cot_features = add_derived_feature_block(base[['date'] + cot_feature_cols], 'date', cot_feature_cols, 'positioning')
-    base = add_asof_feature_block(base, cot_features, 'positioning')
-
     crack = prepare_date_frame(read_dataframe('crack_spreads.csv'))
+    # Target is an independent price calendar, never COT's changing observation dates.
+    base = tuesday_brent_prices(crack)
+    wti_weekly = weekly_wti_positions(cot)
+    cot_features = add_derived_feature_block(wti_weekly, 'date', ['WTI_CME_mm_net'], 'positioning')
+    base = add_asof_feature_block(base, cot_features, 'positioning')
+    # Do not propagate an old positioning observation indefinitely through missing weeks.
+    position_age = (base['date'] - base['positioning_source_date']).dt.days
+    for col in cot_features.columns:
+        if col != 'date':
+            base.loc[position_age > 14, col] = np.nan
+
     spread_cols = ['gasoline_crack', 'ho_crack', 'crack_321', 'brent_wti_spread']
     base = add_asof_feature_block(base, add_derived_feature_block(crack, 'date', spread_cols, 'spread'), 'spread')
 
@@ -1300,7 +1310,7 @@ def get_energy_modeling():
     ]
     base = add_asof_feature_block(base, add_derived_feature_block(cftc_position, 'date', cftc_cols, 'cftc'), 'cftc')
 
-    etf = cftc[['date', 'uso_volume', 'ung_volume']].copy()
+    etf = cftc[['date', 'uso_volume', 'ung_volume']].dropna(subset=['uso_volume','ung_volume'],how='all').copy()
     for prefix in ['uso', 'ung']:
         etf[f'{prefix}_volume_ma50'] = etf[f'{prefix}_volume'].rolling(50, min_periods=25).mean()
         etf[f'{prefix}_volume_pressure'] = (etf[f'{prefix}_volume'] / etf[f'{prefix}_volume_ma50']) - 1
@@ -1351,7 +1361,7 @@ def get_energy_modeling():
         -base.get('inventory_total_gasoline_US_z_26', 0)
         -base.get('inventory_distillate_US_z_26', 0)
     )
-    base['composite_positioning_crowding'] = base.get('positioning_COMBINED_mm_net_z_26', np.nan)
+    base['composite_positioning_crowding'] = base.get('positioning_WTI_CME_mm_net_z_26', np.nan)
     base['composite_macro_risk'] = (
         base.get('dxy_dxy_z_26', 0)
         -base.get('credit_hyg_lqd_ratio_z_26', 0)
@@ -1448,6 +1458,10 @@ def get_energy_modeling():
     feature_cols = [col for col in FEATURES if col in base.columns]
     X = train_df[feature_cols].replace([np.inf, -np.inf], np.nan)
     latest_X = latest_row[feature_cols].replace([np.inf, -np.inf], np.nan)
+    if len(train_df) < 107:
+        raise ValueError("Insufficient consecutive Tuesday price changes for validated walk-forward forecasting")
+    if 'composite_positioning_crowding' not in latest_X or latest_X['composite_positioning_crowding'].isna().any():
+        raise ValueError("Latest published WTI positioning feature unavailable")
 
     reg_models = {
         'Zero Baseline': None,
@@ -1621,8 +1635,8 @@ def get_energy_modeling():
     ]
     cluster_stats = []
     for cluster_id in sorted(set(cluster_labels)):
-        idx = np.where(cluster_labels[:len(train_df)] == cluster_id)[0]
-        cluster_y = train_df.iloc[idx]['target_brent_ww_fwd_1'].dropna() if len(idx) else pd.Series(dtype=float)
+        idx = np.where(cluster_labels == cluster_id)[0]
+        cluster_y = base.iloc[idx]['target_brent_ww_fwd_1'].dropna() if len(idx) else pd.Series(dtype=float)
         center = kmeans.cluster_centers_[cluster_id]
         top_center_features = sorted([
             {'feature': col, 'group': feature_group(col), 'center_z': to_float(val)}
@@ -1678,7 +1692,7 @@ def get_energy_modeling():
     last_rows['target_date'] = last_rows['target_date'].dt.strftime('%Y-%m-%d')
     last_display_cols = [
         'date', 'target_date', 'target_brent_ww_fwd_1',
-        'positioning_COMBINED_mm_net_ww', 'spread_crack_321', 'spread_brent_wti_spread',
+        'positioning_WTI_CME_mm_net_chg_1', 'spread_crack_321', 'spread_brent_wti_spread',
         'rates_yield_10yr', 'rates_spread_2s10s', 'inventory_crude_US_chg_1',
         'composite_inventory_tightness', 'composite_macro_risk', 'etf_uso_volume_pressure'
     ]
@@ -1700,7 +1714,9 @@ def get_energy_modeling():
 
     current_signal = {
         'as_of_date': base['date'].max().strftime('%Y-%m-%d'),
-        'target': 'Next COT-week Brent Tuesday-close change',
+        'target': 'Next Tuesday change in Yahoo BZ=F generic Brent futures close ($/bbl)',
+        'positioning_mode': 'WTI-only fallback; ICE Brent positioning unavailable',
+        'price_benchmark': 'Yahoo Finance BZ=F generic Brent futures daily close (not exchange settlement)',
         'best_regression_model': best_model_name,
         'best_model_prediction': to_float(best_prediction),
         'ensemble_prediction': to_float(best_prediction),
@@ -1715,12 +1731,12 @@ def get_energy_modeling():
     }
 
     feature_docs = [
-        {'field': 'target_brent_ww_fwd_1', 'formula': 'Next COT Tuesday Brent close minus current COT Tuesday Brent close', 'source': 'cot_wti_brent_merged.csv', 'alignment': 'Target is shifted one COT week forward'},
+        {'field': 'target_brent_ww_fwd_1', 'formula': 'Next actual Tuesday BZ=F generic Brent futures close minus current Tuesday close', 'source': 'crack_spreads.csv (Yahoo Finance BZ=F)', 'alignment': 'Exact seven-day pairs only; no holiday forward-fill'},
         {'field': '*_chg_1 / *_chg_4 / *_chg_13', 'formula': 'Source value minus value 1, 4, or 13 source rows earlier', 'source': 'All feature sources', 'alignment': 'Computed inside source frequency before backward as-of join'},
         {'field': '*_z_13 / *_z_26', 'formula': '(value - trailing mean) / trailing standard deviation over 13 or 26 source rows', 'source': 'All feature sources', 'alignment': 'Computed before as-of join'},
         {'field': '*_pctile_26', 'formula': 'Trailing 26-row percentile rank of latest source value', 'source': 'All feature sources', 'alignment': 'Computed before as-of join'},
         {'field': 'composite_inventory_tightness', 'formula': 'Negative z-score sum of crude, gasoline, and distillate inventories; higher means tighter stocks', 'source': 'petroleum_inventories.csv', 'alignment': 'Observation date plus seven-day publication buffer on or before Tuesday'},
-        {'field': 'composite_positioning_crowding', 'formula': '26-row z-score of combined Brent + WTI managed-money net length', 'source': 'cot_wti_brent_merged.csv', 'alignment': 'Prior COT Tuesday with a seven-day publication buffer'},
+        {'field': 'composite_positioning_crowding', 'formula': '26-week z-score of CFTC WTI futures-only managed-money net length; no ICE Brent substitution', 'source': 'cot_wti_brent_merged.csv (WTI leg only)', 'alignment': 'Tuesday bins with seven-day conservative publication buffer'},
         {'field': 'composite_macro_risk', 'formula': 'DXY z-score minus HYG/LQD ratio z-score plus claims 4WMA z-score', 'source': 'dxy, credit_spreads, jobless_claims', 'alignment': 'Publication-buffered backward as-of to COT Tuesday'},
         {'field': 'composite_rates_pressure', 'formula': '2Y yield z-score plus 10Y yield z-score minus 2s10s spread z-score', 'source': 'treasury_yields.csv', 'alignment': 'Publication-buffered backward as-of to COT Tuesday'},
         {'field': 'etf_*_volume_pressure', 'formula': 'Tuesday-ending weekly average of volume / trailing 50-day volume average - 1', 'source': 'cftc_positioning.csv', 'alignment': 'Seven-day window strictly before Tuesday'},
@@ -1777,9 +1793,10 @@ def get_energy_modeling():
         },
         'caveats': [
             'Historical tests use revised data with approximate release buffers; they are not vintage-clean.',
-            'Monthly sources are excluded from the predictive feature set.',
+            'Monthly sources are excluded from the predictive feature set. Sparse weekly balance export and SPR-change fields are excluded from this fallback model.',
             'Correlations, regimes, and analogs use full history and are descriptive, not validated signals.',
-            'Target is next COT-week Brent Tuesday-close change.',
+            'WTI-only fallback: ICE Brent positioning excluded from training and forecast; combined COT chart remains separate historical data.',
+            'Target is the next exact Tuesday Yahoo BZ=F generic Brent futures close change; not an exchange settlement or fixed contract month.',
             'Features use conservative release buffers before backward as-of joins to Tuesday.',
             'Direct Brent, WTI, crude-oil, and oil ETF price/return predictors are excluded.',
             'Sample size is small for machine learning; model outputs are exploratory, not trading signals.',
@@ -1805,7 +1822,7 @@ def get_energy_modeling():
 @safe_endpoint
 def get_energy_modeling_summary():
     """Lightweight Brent model signal for embedding. Never blocks on a model build."""
-    gap = cot_model_data_gap()
+    gap = brent_model_data_gap()
     if gap:
         return {'status':'unavailable', 'reason':gap}
     signature = modeling_data_signature()
@@ -1827,10 +1844,10 @@ def get_energy_modeling_summary():
     elif MODELING_CACHE['payload'] is not None:
         payload = MODELING_CACHE['payload']
 
-    if not fresh and MODELING_BUILD_STATE['status'] != 'building':
+    if not fresh and MODELING_BUILD_STATE['status'] != 'building' and (MODELING_BUILD_STATE['status'] != 'error' or MODELING_BUILD_STATE.get('signature') != signature):
         start_modeling_build()
 
-    if payload is None:
+    if payload is None or not fresh:
         status = MODELING_BUILD_STATE['status']
         return {
             'status': 'building' if status in ('idle', 'building', 'ready') else status,
@@ -2352,3 +2369,4 @@ if __name__ == '__main__':
     # Use environment variable for debug mode (default: False in production)
     debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
     app.run(debug=debug_mode, host=host, port=port)
+
