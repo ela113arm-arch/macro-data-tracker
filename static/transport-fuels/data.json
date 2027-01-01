@@ -3876,7 +3876,7 @@
     "measure": "Petroleum-product consumption",
     "source": "Corporación de Reservas Estratégicas de Productos Petrolíferos (CORES)",
     "source_url": "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
-    "vintage": "CORES 2026 workbook 14-12-2026 retrieved 2026-12-01; data through 2026-10.",
+    "vintage": "CORES 2026 workbook 14-12-2026 retrieved 2027-01-01; data through 2026-10.",
     "product_mapping": "Gasolinas; Querosenos; Gasóleos.",
     "conversion_note": "t × product-specific bbl/t ÷ days in month ÷ 1,000,000.",
     "caveat": "CORES labels reported values as provisional; historic levels can be revised.",
