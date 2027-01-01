@@ -34,6 +34,21 @@ class DataSafetyTests(unittest.TestCase):
             self.assertEqual(result.iloc[1]['gas'],0)
             self.assertTrue(pd.isna(result.iloc[2]['gas']))
 
+    def test_monthly_lagging_bulk_does_not_revert_revisions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'psm.csv'
+            pd.DataFrame({'date':['2026-09-01','2026-10-01'],
+                          'production':[13929,13641],'adjustment':[-142,-321]}).to_csv(path,index=False)
+            stale=pd.DataFrame({'date':['2026-09-01','2026-10-01'],
+                                'production':[13991,None],'adjustment':[-143,-320]})
+            result=e.preserve_history(stale,path,['date'],keep_latest_monthly_vintage=True).sort_values('date')
+            self.assertEqual(result.production.tolist(),[13929,13641])
+            self.assertEqual(result.adjustment.tolist(),[-143,-320])
+            fresh=pd.DataFrame({'date':['2026-09-01','2026-10-01'],
+                                'production':[13930,13642]})
+            result=e.preserve_history(fresh,path,['date'],keep_latest_monthly_vintage=True).sort_values('date')
+            self.assertEqual(result.production.tolist(),[13930,13642])
+
     def test_duplicate_keys_fail_before_publish(self):
         new=pd.DataFrame({'date':['2026-12-25']*2,'x':[1,2]})
         with self.assertRaises(ValueError):

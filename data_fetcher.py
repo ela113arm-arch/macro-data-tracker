@@ -723,7 +723,7 @@ def fetch_supply_demand():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = preserve_history(df, DATA_DIR / 'supply_demand.csv', ['date']).sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'supply_demand.csv', ['date'], keep_latest_monthly_vintage=True).sort_values('date')
 
     # Add time metadata
     df['year'] = df['date'].dt.year
@@ -1053,7 +1053,7 @@ def fetch_refinery_runs():
 
     df = pd.DataFrame(rows)
     df['date'] = pd.to_datetime(df['date'])
-    df = preserve_history(df, DATA_DIR / 'refinery_runs.csv', ['date']).sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'refinery_runs.csv', ['date'], keep_latest_monthly_vintage=True).sort_values('date')
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
@@ -1886,7 +1886,7 @@ def fetch_crude_production():
 
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
-    df = preserve_history(df, DATA_DIR / 'crude_production.csv', ['date']).sort_values('date')
+    df = preserve_history(df, DATA_DIR / 'crude_production.csv', ['date'], keep_latest_monthly_vintage=True).sort_values('date')
 
     # Convert from kb/d to MMbpd (divide by 1000)
     if 'production_kbd' in df.columns:

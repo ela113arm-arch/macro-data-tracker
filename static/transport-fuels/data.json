@@ -3,8 +3,8 @@
     "country": "United States",
     "measure": "Product supplied (implied-demand proxy)",
     "source": "U.S. Energy Information Administration (EIA)",
-    "source_url": "https://www.eia.gov/opendata/bulk/PET.zip",
-    "vintage": "EIA public PET bulk retrieved 2026-12-31; data through 2026-09.",
+    "source_url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=MGFUPUS2",
+    "vintage": "EIA Petroleum Supply Monthly released 2026-12-31; data through 2026-10.",
     "product_mapping": "Finished motor gasoline; Kerosene-type jet fuel; Distillate fuel oil.",
     "conversion_note": "reported daily rate ÷ 1,000.",
     "caveat": "Product supplied measures primary-supply-chain disappearance, not direct retail purchases.",
@@ -638,6 +638,16 @@
         "jet_fuel_yoy_mbd": 0.02200000000000002,
         "diesel_yoy_mbd": -0.13200000000000012,
         "net_yoy_mbd": -0.2220000000000002
+      },
+      {
+        "date": "2026-10-01",
+        "gasoline_mbd": 8.716,
+        "jet_fuel_mbd": 1.758,
+        "diesel_mbd": 3.997,
+        "gasoline_yoy_mbd": -0.22600000000000087,
+        "jet_fuel_yoy_mbd": -0.028000000000000025,
+        "diesel_yoy_mbd": -0.14500000000000046,
+        "net_yoy_mbd": -0.39900000000000135
       }
     ]
   },

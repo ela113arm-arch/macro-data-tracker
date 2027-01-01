@@ -227,8 +227,20 @@ def combine_history(new, old, keys):
     if new.empty: return old.copy()
     return new.set_index(keys).combine_first(old.set_index(keys)).reset_index()
 
-def preserve_history(new,path,keys):
-    return combine_history(new,read_history(path,keys),keys)
+def preserve_history(new,path,keys,*,keep_latest_monthly_vintage=False):
+    old=read_history(path,keys)
+    if keep_latest_monthly_vintage and not old.empty and not new.empty:
+        # A lagging monthly bulk snapshot may contain superseded revisions.
+        # Reject that column's older vintage until its latest date catches up.
+        new=new.copy()
+        new['date']=pd.to_datetime(new['date'])
+        for col in set(new.columns).intersection(old.columns)-set(keys):
+            latest_new=new.loc[new[col].notna(),'date'].max()
+            latest_old=old.loc[old[col].notna(),'date'].max()
+            if pd.notna(latest_new) and latest_new < latest_old:
+                print(f'  Retaining newer monthly vintage for {col}')
+                new=new.drop(columns=[col])
+    return combine_history(new,old,keys)
 
 def atomic_csv(frame,path):
     path=Path(path)
