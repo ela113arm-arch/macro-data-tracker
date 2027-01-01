@@ -2029,6 +2029,19 @@ def fetch_crack_spreads():
     df = pd.DataFrame(list(all_data.values()))
     df['date'] = pd.to_datetime(df['date'])
     df = df.sort_values('date')
+    output = DATA_DIR / 'crack_spreads.csv'
+    price_columns = ['wti', 'rbob', 'ho', 'brent']
+    if any(c not in df or not df[c].notna().any() for c in price_columns):
+        print("  Missing entire futures leg; preserving last accepted price file")
+        return pd.read_csv(output) if output.exists() else pd.DataFrame()
+    if output.exists():
+        old = read_history(output, ['date'])
+        if not old.empty:
+            old = old[['date'] + price_columns]
+            incomplete_dates = df.loc[df[price_columns].isna().any(axis=1), 'date']
+            # Never revise a previously published full row using an incomplete pull.
+            df = df[~(df['date'].isin(incomplete_dates) & df['date'].isin(old['date']))]
+            df = pd.concat([old, df[['date'] + price_columns]]).drop_duplicates('date', keep='last').sort_values('date')
 
     # Calculate crack spreads (prices are per gallon for products, per barrel for crude)
     # 1 barrel = 42 gallons
@@ -2056,7 +2069,7 @@ def fetch_crack_spreads():
     df['year'] = df['date'].dt.year
     df['month'] = df['date'].dt.month
 
-    df.to_csv(DATA_DIR / 'crack_spreads.csv', index=False)
+    atomic_csv(df, output)
     print(f"  Saved {len(df)} rows to crack_spreads.csv")
     return df
 

@@ -35,35 +35,77 @@ def _response(session, url):
     return response
 
 
+EIA_MONTHLY_KEYS = {"gasoline":"MGFUPUS2", "jet_fuel":"MKJUPUS2", "diesel":"MDIUPUS2"}
+
+
+def _eia_monthly_history(text):
+    from bs4 import BeautifulSoup
+    values = {}
+    for tr in BeautifulSoup(text, "html.parser").find_all("tr"):
+        cells = [td.get_text(" ", strip=True) for td in tr.find_all("td", recursive=False)]
+        if len(cells) != 13 or not re.fullmatch(r"\d{4}", cells[0]):
+            continue
+        year = int(cells[0])
+        for month, raw in enumerate(cells[1:], 1):
+            period = f"{year:04d}-{month:02d}-01"
+            if period < START or not raw:
+                continue
+            value = parse_number(raw)
+            if value is not None:
+                if period in values and values[period] != value:
+                    raise ValueError(f"Conflicting EIA monthly row {period}")
+                values[period] = value
+    if not values:
+        raise ValueError("No official EIA monthly history")
+    return values
+
+
 def fetch_united_states(session, today=None):
+    # The official published histories can advance before PET.zip or the
+    # downloadable workbook. Require all three exact series to cover the same months.
+    history_urls = {
+        product:f"https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s={key}"
+        for product,key in EIA_MONTHLY_KEYS.items()
+    }
     try:
-        return _fetch_eia_workbook(session, today)
-    except Exception as exc:
-        # Public EIA archive contains the same exact source keys and units.
-        # Never substitute different product definitions or publish a partial month.
-        from eia_safe import bulk_rows
-        keys = {"gasoline":"MGFUPUS2", "jet_fuel":"MKJUPUS2", "diesel":"MDIUPUS2"}
-        by_product = {}
-        for product, key in keys.items():
-            by_product[product] = {
-                row["period"] + "-01": row["value"]
-                for row in bulk_rows("PET", key, "monthly", "Thousand Barrels per Day")
-                if row["period"] >= START[:7]
-            }
+        by_product = {product:_eia_monthly_history(_response(session,url).text)
+                      for product,url in history_urls.items()}
         dates = set.union(*(set(values) for values in by_product.values()))
         if not dates or any(dates != set(values) for values in by_product.values()):
-            raise ValueError("EIA public archive has incomplete gasoline/jet/distillate coverage") from exc
+            raise ValueError("EIA published histories have incomplete gasoline/jet/distillate coverage")
         rows = validate_rows([
             {"date":period, **{product:values[period] for product,values in by_product.items()}}
             for period in sorted(dates)
         ], "thousand b/d")
         latest = rows[-1]["date"][:7]
         return {
-            "rows":rows, "native_unit":"thousand b/d",
-            "source_urls":["https://www.eia.gov/opendata/bulk/PET.zip"],
-            "vintage":f"EIA public PET bulk retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
-            "validation_note":f"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly source IDs, matching complete periods and units; final row {latest}.",
+            "rows":rows, "native_unit":"thousand b/d", "source_urls":list(history_urls.values()),
+            "vintage":f"EIA published monthly histories retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
+            "validation_note":f"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 histories in thousand b/d, complete shared periods; final row {latest}.",
         }
+    except Exception:
+        # The same-definition workbook/bulk archive remain legitimate fallbacks;
+        # the publisher rejects an extract shorter than last accepted history.
+        try:
+            return _fetch_eia_workbook(session, today)
+        except Exception:
+            from eia_safe import bulk_rows
+            by_product = {
+                product:{row["period"]+"-01":row["value"] for row in bulk_rows(
+                    "PET",key,"monthly","Thousand Barrels per Day") if row["period"] >= START[:7]}
+                for product,key in EIA_MONTHLY_KEYS.items()
+            }
+            dates = set.union(*(set(values) for values in by_product.values()))
+            if not dates or any(dates != set(values) for values in by_product.values()):
+                raise ValueError("EIA public archive has incomplete gasoline/jet/distillate coverage")
+            rows = validate_rows([
+                {"date":period, **{product:values[period] for product,values in by_product.items()}}
+                for period in sorted(dates)
+            ], "thousand b/d")
+            return {"rows":rows,"native_unit":"thousand b/d",
+                    "source_urls":["https://www.eia.gov/opendata/bulk/PET.zip"],
+                    "vintage":f"EIA public PET bulk retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {rows[-1]['date'][:7]}.",
+                    "validation_note":"Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly IDs; complete shared periods and units."}
 
 
 def _fetch_eia_workbook(session, today=None):
@@ -144,4 +186,5 @@ def fetch_canada(session, today=None):
         "vintage": f"Statistics Canada table 25-10-0081-01 retrieved {datetime.now(timezone.utc).date().isoformat()}; data through {latest}.",
         "validation_note": f"Canada / Products supplied, disposition / three mapped products; final row {latest} checked after CSV pivot.",
     }
+
 

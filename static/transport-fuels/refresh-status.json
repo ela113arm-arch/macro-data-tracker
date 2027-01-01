@@ -3,18 +3,18 @@
   "last_run_at": "2027-01-01T03:58:50.556265+00:00",
   "countries": {
     "United States": {
-      "status": "error",
+      "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T03:58:50.556265+00:00",
-      "last_success_at": "2027-01-01T02:32:23.461686+00:00",
-      "message": "Source extract would truncate existing history",
+      "last_attempt_at": "2027-01-01T04:04:07.303838+00:00",
+      "last_success_at": "2027-01-01T04:04:07.303838+00:00",
+      "message": "Validated official current source; retained identical published rows.",
       "source_urls": [
         "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=MGFUPUS2",
         "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=MKJUPUS2",
         "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=M&n=PET&s=MDIUPUS2"
       ],
       "vintage": "EIA Petroleum Supply Monthly released 2026-12-31; data through 2026-10.",
-      "validation_note": "Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 monthly histories, matching complete periods and units; final values 8716/1758/3997 kb/d.",
+      "validation_note": "Exact MGFUPUS2/MKJUPUS2/MDIUPUS2 histories in thousand b/d, complete shared periods; final row 2026-10.",
       "source_extract_sha256": "3f4758d6e52e3455d69cbc39b9129e55dff63d4d6c3592502076973f6a473719",
       "last_data_change_at": "2027-01-01T02:32:23.461686+00:00"
     },
@@ -77,11 +77,11 @@
       "last_data_change_at": "2026-12-17T18:49:49.375722+00:00"
     },
     "Spain": {
-      "status": "error",
+      "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T03:58:50.556265+00:00",
-      "last_success_at": "2026-12-31T21:48:09.741299+00:00",
-      "message": "HTTPError: 404 Client Error: Not Found for url: https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2027.xls",
+      "last_attempt_at": "2027-01-01T04:04:07.307969+00:00",
+      "last_success_at": "2027-01-01T04:04:07.307969+00:00",
+      "message": "Validated official current source; retained identical published rows.",
       "source_urls": [
         "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
         "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2021.xls",

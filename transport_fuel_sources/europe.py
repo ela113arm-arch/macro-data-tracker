@@ -285,7 +285,7 @@ def _spain_rows(content, requested_year):
     return rows
 
 
-def _spain_downloads(session):
+def _spain_downloads(session, today=None):
     discovered = {}
     try:
         landing = _get(session, SPAIN_LANDING_URL)
@@ -298,7 +298,8 @@ def _spain_downloads(session):
         pass
     # CORES keeps a stable annual naming convention even when the landing page
     # changes its HTML. Probe each year explicitly so history remains complete.
-    latest_year = max(discovered.keys() | {datetime.now(timezone.utc).year})
+    now = today or datetime.now(timezone.utc).date()
+    latest_year = max(discovered.keys() | {now.year - (now.month <= 2)})
     urls = {}
     for year in range(2020, latest_year + 1):
         candidates = []
@@ -311,7 +312,10 @@ def _spain_downloads(session):
         ])
         found = None
         for url in dict.fromkeys(candidates):
-            response = _get(session, url)
+            try:
+                response = _get(session, url)
+            except Exception:
+                continue
             # CORES occasionally answers a missing static file with an HTML
             # page and HTTP 200; reject that before handing bytes to xlrd.
             if response.content[:4] in (b"\xd0\xcf\x11\xe0", b"PK\x03\x04"):
@@ -325,7 +329,7 @@ def _spain_downloads(session):
 
 def fetch_spain(session, today=None):
     """Fetch CORES national Gasolinas, Querosenos and Gasóleos totals."""
-    downloads = _spain_downloads(session)
+    downloads = _spain_downloads(session, today)
     by_date = {}
     vintages = []
     source_urls = []
@@ -349,3 +353,4 @@ def fetch_spain(session, today=None):
 # Descriptive alias for callers that use the country name rather than the
 # short source key used by the transport-fuel registry.
 fetch_united_kingdom = fetch_uk
+
