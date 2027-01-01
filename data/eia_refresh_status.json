@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2027-01-01T04:13:30.399044+00:00",
+  "checked_at_utc": "2027-01-01T13:58:54.661751+00:00",
   "series": {
     "NG.NW2_EPG0_SWO_R48_BCF.weekly": {
       "source": "public_bulk",
@@ -7,74 +7,74 @@
     },
     "PET.MCREXUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MCRFPUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MCRIMUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MCRRIUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MCRSCUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MCRUA_NUS_2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MDIEXUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MDIIMUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MDIRPUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MDISCUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MDIUPUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MKJEXUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MKJIMUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MKJRPUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MKJSCUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.MKJUPUS2.monthly": {
       "source": "public_bulk",
-      "latest": "2026-09"
+      "latest": "2026-10"
     },
     "PET.WCESTP11.weekly": {
       "source": "api",
       "latest": "2026-12-25"
     },
     "PET.WCESTP21.weekly": {
-      "source": "public_bulk",
+      "source": "api",
       "latest": "2026-12-25"
     },
     "PET.WCESTP31.weekly": {
