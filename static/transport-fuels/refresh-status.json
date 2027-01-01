@@ -1,12 +1,12 @@
 {
   "schedule": "Existing GitHub Actions weekday refresh (14:00, 16:00, and 23:30 UTC)",
-  "last_run_at": "2027-01-01T21:09:00.677563+00:00",
+  "last_run_at": "2027-01-01T22:04:50.137569+00:00",
   "countries": {
     "United States": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.eia.gov/opendata/bulk/PET.zip"
@@ -48,8 +48,8 @@
     "India": {
       "status": "ok",
       "latest_month": "2026-11-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://ppac.gov.in/consumption/products-wise",
@@ -63,8 +63,8 @@
     "Brazil": {
       "status": "ok",
       "latest_month": "2026-11-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/vdpb/vendas-derivados-petroleo-e-etanol/vendas-combustiveis-m3-1990-2025.csv",
@@ -78,8 +78,8 @@
     "Japan": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.e-stat.go.jp/stat-search/files?layout=dataset&toukei=00551020",
@@ -95,11 +95,11 @@
       "last_data_change_at": "2027-01-01T04:50:08.838493+00:00"
     },
     "Mexico": {
-      "status": "error",
+      "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T13:58:54.605893+00:00",
-      "message": "ValueError: PEMEX RVOLVIN missing exact m3 monthly header or product rows",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
+      "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://ebdi.pemex.com/bdi/bdiController.do?action=cuadro&cvecua=RVOLVIN",
         "https://ebdi.pemex.com/bdi/bdiController.do?action=cuadro&subAction=applyOptions"
@@ -112,8 +112,8 @@
     "United Kingdom": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://assets.publishing.service.gov.uk/media/6b217620151adcdc01d0c85a/ET_3.13_DEC_26.xlsx"
@@ -126,8 +126,8 @@
     "Spain": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.cores.es/sites/default/files/archivos/estadisticas/est-oil-products-consumption-2020.xls",
@@ -146,7 +146,7 @@
     "Australia": {
       "status": "error",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
       "last_success_at": "2027-01-01T04:53:17.963858+00:00",
       "message": "RuntimeError: Australian Petroleum Statistics official workbook parser still requires live attachment verification",
       "source_urls": [
@@ -161,8 +161,8 @@
     "South Korea": {
       "status": "ok",
       "latest_month": "2026-11-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www.petronet.co.kr/v4/excel/KDCQ0200_x.jsp?term=m&by=2020&bq=3&bm=07&ay=2026&aq=4&am=12&ProdCDList=B000%2CC000%2CD000%2CE000%2CF000%2CG000%2CH000%2CJ000%2CL000%2CN000%2CI000%2CM000%2CK000%2CO000%2CS000"
@@ -175,8 +175,8 @@
     "Canada": {
       "status": "ok",
       "latest_month": "2026-10-01",
-      "last_attempt_at": "2027-01-01T21:09:00.677563+00:00",
-      "last_success_at": "2027-01-01T21:09:00.677563+00:00",
+      "last_attempt_at": "2027-01-01T22:04:50.137569+00:00",
+      "last_success_at": "2027-01-01T22:04:50.137569+00:00",
       "message": "Validated official source; new months and revisions checked.",
       "source_urls": [
         "https://www150.statcan.gc.ca/n1/tbl/csv/25100081-eng.zip"
