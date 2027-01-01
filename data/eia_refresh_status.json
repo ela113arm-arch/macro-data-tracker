@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2027-01-01T13:58:54.661751+00:00",
+  "checked_at_utc": "2027-01-01T21:09:00.710913+00:00",
   "series": {
     "NG.NW2_EPG0_SWO_R48_BCF.weekly": {
       "source": "public_bulk",
@@ -150,7 +150,7 @@
       "latest": null
     },
     "PET.WCRIMUS2.weekly": {
-      "source": "public_bulk",
+      "source": "api",
       "latest": "2026-12-25"
     },
     "PET.WCRRIP12.weekly": {
