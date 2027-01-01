@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPR Release Tracker</title>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="/static/mobile-charts.css">
+    <script src="/static/mobile-charts.js"></script>
     <style>
         :root {
             --ink: #111827;
@@ -329,11 +331,16 @@
 
         @media (max-width: 760px) {
             header { display: block; }
-            .header-actions { margin-top: 14px; text-align: left; align-items: flex-start; }
+            .header-actions { margin-top: 14px; text-align: left; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+            .refresh-panel { min-width: 0; max-width: 100%; }
+            .report-callout, .toolbar, .card-header { flex-wrap: wrap; }
+            .toolbar select { min-width: 0; max-width: 100%; }
+            .table-wrap { min-width: 0; max-width: 100%; }
             main { padding: 16px; }
             .kpis { grid-template-columns: 1fr; }
             .value { font-size: 21px; }
-            .chart, .chart.short { height: 300px; }
+            .chart, .chart.short { height: 320px; }
+            .chart { min-width: 0; max-width: 100%; }
         }
     </style>
 </head>
@@ -935,80 +942,42 @@
                 return;
             }
 
-            const qualityOrder = [
-                'Sweet',
-                'Sour',
-                'Mixed / split not stated',
-                'Public split not stated',
-                'Open RFP balance'
-            ];
-            const statusOrder = ['Awarded', 'Open / not awarded'];
-            const colorMap = {
-                'Sweet': '#2563eb',
-                'Sour': '#b7791f',
-                'Mixed / split not stated': '#64748b',
-                'Public split not stated': '#7c3aed',
-                'Open RFP balance': '#cbd5e1'
-            };
-            const totalsByQuality = Object.fromEntries(qualityOrder.map(q => [q, 0]));
-            for (const row of rows) {
-                totalsByQuality[row.quality_bucket] = (totalsByQuality[row.quality_bucket] || 0) + (Number(row.volume_mmbbl) || 0);
-            }
-            const maxTotal = Math.max(...Object.values(totalsByQuality), 1);
-            const selectedTotal = rows.reduce((sum, row) => sum + (Number(row.volume_mmbbl) || 0), 0);
+            // Solicited tender volume and awarded volume are different stages.
+            // Plot them separately, not as a stacked sum or as unawarded volume.
+            const observedQualities = new Set(rows.map(row => row.quality_bucket || 'Not stated'));
+            const preferredQuality = ['Sweet', 'Sour', 'Mixed / split not stated', 'Public award split not stated', 'Public split not stated', 'Open RFP balance'];
+            const qualityOrder = [...preferredQuality.filter(q => observedQualities.has(q)), ...[...observedQualities].filter(q => !preferredQuality.includes(q))];
+            const observedStatuses = new Set(rows.map(row => row.status || 'Not stated'));
+            const preferredStatus = ['Solicited', 'Awarded', 'Open / not awarded'];
+            const statusOrder = [...preferredStatus.filter(q => observedStatuses.has(q)), ...[...observedStatuses].filter(q => !preferredStatus.includes(q))];
+            const colorMap = {'Solicited': '#94a3b8', 'Awarded': '#2563eb', 'Open / not awarded': '#eab308'};
+            const total = status => rows.filter(row => (row.status || 'Not stated') === status)
+                .reduce((sum, row) => sum + (Number(row.volume_mmbbl) || 0), 0);
             const buyerTotal = buyers.reduce((sum, row) => sum + (Number(row.volume_mmbbl) || 0), 0);
-            document.getElementById('releaseQualityNote').textContent = selectedMonth === 'all'
-                ? `All public tranches: ${fmt(selectedTotal, 2)} MMbbl by quality bucket; buyer awards total ${fmt(buyerTotal, 2)} MMbbl.`
-                : `${monthLabel(selectedMonth)}: ${fmt(selectedTotal, 2)} MMbbl by quality bucket; buyer awards total ${fmt(buyerTotal, 2)} MMbbl.`;
+            document.getElementById('releaseQualityNote').textContent =
+                (selectedMonth === 'all' ? 'All public tranches' : monthLabel(selectedMonth)) + ': ' +
+                statusOrder.map(status => status + ' ' + fmt(total(status), 2) + ' MMbbl').join('; ') +
+                '. Buyer awards total ' + fmt(buyerTotal, 2) + ' MMbbl. Solicited and awarded volumes are not additive.';
 
             try {
-                const traces = statusOrder.map(status => ({
-                    y: qualityOrder,
-                    x: qualityOrder.map(quality => rows
-                        .filter(row => row.status === status && row.quality_bucket === quality)
-                        .reduce((sum, row) => sum + (Number(row.volume_mmbbl) || 0), 0)
-                    ),
-                    type: 'bar',
-                    orientation: 'h',
-                    name: status,
-                    marker: {
-                        color: qualityOrder.map(quality => status === 'Open / not awarded' ? '#cbd5e1' : colorMap[quality])
-                    },
-                    customdata: qualityOrder.map(qualityLabel),
-                    hovertemplate: '%{customdata}<br>%{fullData.name}: %{x:.1f} MMbbl<extra></extra>'
-                }));
-
+                const traces = statusOrder.map(status => {
+                    const x = qualityOrder.map(quality => rows
+                        .filter(row => (row.status || 'Not stated') === status && (row.quality_bucket || 'Not stated') === quality)
+                        .reduce((sum, row) => sum + (Number(row.volume_mmbbl) || 0), 0));
+                    return {y: qualityOrder, x, type: 'bar', orientation: 'h', name: status,
+                        marker: {color: colorMap[status] || '#64748b'},
+                        text: x.map(value => value > 0 ? fmt(value) : ''), textposition: 'outside',
+                        hovertemplate: '%{y}<br>%{fullData.name}: %{x:.1f} MMbbl<extra></extra>'};
+                });
+                const maxValue = Math.max(...traces.flatMap(trace => trace.x), 1);
                 Plotly.newPlot('releaseQualityChart', traces, {
                     ...chartLayout,
-                    barmode: 'stack',
-                    margin: { l: 158, r: 42, t: 52, b: 38 },
-                    legend: {
-                        orientation: 'h',
-                        x: 0,
-                        y: 1.18,
-                        xanchor: 'left',
-                        yanchor: 'bottom',
-                        bgcolor: 'rgba(255,255,255,0.92)',
-                        bordercolor: '#d9e0ea',
-                        borderwidth: 1
-                    },
-                    xaxis: { ...chartLayout.xaxis, title: 'Release volume, MMbbl', range: [0, maxTotal * 1.16], type: 'linear' },
-                    yaxis: {
-                        ...chartLayout.yaxis,
-                        autorange: 'reversed',
-                        type: 'category',
-                        tickmode: 'array',
-                        tickvals: qualityOrder,
-                        ticktext: qualityOrder.map(qualityLabel)
-                    },
-                    annotations: qualityOrder.map(quality => ({
-                        x: (totalsByQuality[quality] || 0) + maxTotal * 0.025,
-                        y: quality,
-                        text: `${fmt(totalsByQuality[quality] || 0)} MMbbl`,
-                        showarrow: false,
-                        xanchor: 'left',
-                        font: { size: 10, color: '#475569' }
-                    }))
+                    barmode: 'group',
+                    margin: {l: 158, r: 42, t: 32, b: 65},
+                    legend: {orientation: 'h', y: -0.22},
+                    xaxis: {...chartLayout.xaxis, title: 'Release volume, MMbbl', range: [0, maxValue * 1.24], type: 'linear'},
+                    yaxis: {...chartLayout.yaxis, autorange: 'reversed', type: 'category',
+                        tickmode: 'array', tickvals: qualityOrder, ticktext: qualityOrder.map(qualityLabel)}
                 }, chartConfig);
             } catch (error) {
                 document.getElementById('releaseQualityChart').innerHTML = '<div class="error">Release-quality chart failed to render. The table below has the source data.</div>';

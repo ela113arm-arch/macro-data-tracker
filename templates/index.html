@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Willowdesk Energy Desk</title>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="/static/mobile-charts.css">
+    <script src="/static/mobile-charts.js"></script>
     <style>
         :root {
             --navy: #1a2942;
@@ -767,7 +769,7 @@
             .card-body { padding: 12px 8px; }
             .chart, .chart-lg, .chart-card-wide .chart { height: 340px; min-height: 340px; }
             .employment-index-layout { grid-template-columns: 1fr; gap: 4px; }
-            .employment-index-gauge { height: 170px; min-height: 170px; }
+            .employment-index-gauge { height: 190px; min-height: 190px; }
             .employment-index-history { height: 300px; min-height: 300px; }
             .employment-index-stats { gap: 6px; }
             .employment-index-stat { padding: 8px 7px; }
@@ -992,10 +994,6 @@
                 </div>
                 <div class="card-body">
                     <div id="oil-stocks-chart" class="chart-lg"><div class="loading">Loading...</div></div>
-                    <details class="mobile-chart-legend">
-                        <summary>Show series names</summary>
-                        <ul id="oil-stocks-mobile-legend"></ul>
-                    </details>
                     <div class="chart-desc">All prices normalized to 100 at start of period for comparison. WTI shown as thick black line.</div>
                 </div>
             </div>
@@ -1707,12 +1705,12 @@
             </div>
             <div class="card">
                 <div class="card-header">
-                    <span>Production vs Supply Adjustment (3-mo smoothed)</span>
+                    <span>Production vs Supply Adjustment (3-mo centered mean)</span>
                     <span class="source">EIA PSM</span>
                 </div>
                 <div class="card-body">
                     <div id="crude-production-chart" class="chart-lg"><div class="loading">Loading...</div></div>
-                    <div class="chart-desc">Left axis: Production (MMbpd) | Right axis: Supply Adjustment (MMbpd) | Vertical lines: PSM methodology changes</div>
+                    <div class="chart-desc">Left: production (MMb/d). Right: adjustment (MMb/d). Solid lines: centered 3-month mean (partial at the ends); dotted: raw monthly values. Vertical lines: PSM methodology changes (Aug 2023, Oct 2025).</div>
                 </div>
             </div>
         </div>
@@ -1981,14 +1979,15 @@
             resizeVisibleCharts();
         }
 
+        let chartResizeTimer;
         function resizeVisibleCharts() {
-            setTimeout(() => {
+            clearTimeout(chartResizeTimer);
+            chartResizeTimer = setTimeout(() => {
                 document.querySelectorAll('.js-plotly-plot').forEach(chart => {
-                    if (chart.offsetParent !== null) {
-                        Plotly.Plots.resize(chart);
+                    if (chart.offsetParent !== null && chart.getBoundingClientRect().width > 0) {
+                        Plotly.Plots.resize(chart).catch(() => {});
                     }
                 });
-                window.dispatchEvent(new Event('resize'));
             }, 150);
         }
 
@@ -2327,38 +2326,6 @@
 
         startChartWatchdog();
 
-        function legendTraces(data) {
-            return Array.isArray(data)
-                ? data.filter(trace => trace && trace.showlegend !== false && trace.name)
-                : [];
-        }
-
-        function ensureMobileLegend(target, data) {
-            const element = typeof target === 'string' ? document.getElementById(target) : target;
-            const traces = legendTraces(data);
-            if (!element || window.innerWidth > 600 || traces.length <= 5) return;
-            const host = element.parentElement;
-            if (!host || host.querySelector('.mobile-chart-legend')) return;
-
-            const details = document.createElement('details');
-            details.className = 'mobile-chart-legend';
-            const summary = document.createElement('summary');
-            summary.textContent = 'Show series names';
-            const list = document.createElement('ul');
-            traces.forEach(trace => {
-                const item = document.createElement('li');
-                const swatch = document.createElement('span');
-                swatch.className = 'mobile-legend-swatch';
-                swatch.style.backgroundColor = trace.line?.color || trace.marker?.color || '#64748b';
-                const label = document.createElement('span');
-                label.textContent = trace.name;
-                item.append(swatch, label);
-                list.append(item);
-            });
-            details.append(summary, list);
-            element.insertAdjacentElement('afterend', details);
-        }
-
         function seasonalAxis(maxPeriod = 52) {
             return {
                 ...baseLayout.xaxis,
@@ -2425,11 +2392,6 @@
         Plotly.newPlot = (element, data, layout = {}, config = {}) => {
             const chartElement = typeof element === 'string' ? document.getElementById(element) : element;
             const compactLayout = cleanLayout(layout);
-            const traces = legendTraces(data);
-            if (chartElement?.id !== 'policy-inflation-labor-chart') {
-                if (window.innerWidth <= 600 && traces.length > 5) compactLayout.showlegend = false;
-                ensureMobileLegend(chartElement, data);
-            }
             return originalNewPlot(element, data, compactLayout, { ...plotlyConfig, ...config })
                 .then(chart => {
                     if (chartElement) {
@@ -3262,7 +3224,7 @@
                 const weeklyBalance = await wbRes.json();
                 if (!invData.length) return;
 
-            const currentYear = new Date().getFullYear();
+            const currentYear = Math.max(...invData.filter(row => row.date).map(row => parseLocalDate(row.date).getFullYear()));
             const container = document.getElementById('petroleum-section');
             if (!container) return;
             container.innerHTML = '';
@@ -4322,19 +4284,7 @@
                     { key: 'OVV', name: 'Ovintiv', color: '#5eead4' }
                 ];
 
-                const mobileLegend = document.getElementById('oil-stocks-mobile-legend');
-                if (mobileLegend) {
-                    mobileLegend.replaceChildren(...stocks.map(stock => {
-                        const item = document.createElement('li');
-                        const swatch = document.createElement('span');
-                        swatch.className = 'mobile-legend-swatch';
-                        swatch.style.backgroundColor = stock.color;
-                        const label = document.createElement('span');
-                        label.textContent = stock.name;
-                        item.append(swatch, label);
-                        return item;
-                    }));
-                }
+
 
                 const dates = data.map(d => d.date);
                 const traces = stocks.map(s => ({
@@ -4349,7 +4299,7 @@
 
                 Plotly.newPlot('oil-stocks-chart', traces, {
                     ...baseLayout,
-                    showlegend: window.innerWidth > 600,
+                    showlegend: true,
                     legend: { orientation: 'h', y: -0.15, font: { size: 8 }, itemwidth: 40 },
                     xaxis: { ...baseLayout.xaxis, tickformat: '%b %Y' },
                     yaxis: { ...baseLayout.yaxis, title: { text: 'Normalized (100 = Start)', font: { size: 10 } } },
@@ -4503,13 +4453,22 @@
                 const data = await res.json();
                 if (!data.length) return;
 
-                const starts = trimTrailingSeries(data, 'housing_starts', { positive: true });
-                const permits = trimTrailingSeries(data, 'building_permits', { positive: true });
-                const existingSales = trimTrailingSeries(data, 'existing_home_sales', { positive: true });
-                const newSales = trimTrailingSeries(data, 'new_home_sales', { positive: true });
-                const homePrices = trimTrailingSeries(data, 'case_shiller_yoy');
-                const mortgage30 = trimTrailingSeries(data, 'mortgage_rate_30yr', { positive: true });
-                const mortgage15 = trimTrailingSeries(data, 'mortgage_rate_15yr', { positive: true });
+                // Housing rows combine weekly mortgage quotes with monthly releases.
+                // Keep the monthly calendar (including missing months), never the interleaved weekly nulls.
+                const monthly = data.filter(row => /-01$/.test(row.date));
+                const weekly = data.filter(row => finiteNumberOrNull(row.mortgage_rate_30yr) !== null || finiteNumberOrNull(row.mortgage_rate_15yr) !== null);
+                const starts = trimTrailingSeries(monthly, 'housing_starts', { positive: true });
+                const permits = trimTrailingSeries(monthly, 'building_permits', { positive: true });
+                const existingSales = trimTrailingSeries(monthly, 'existing_home_sales', { positive: true });
+                const newSales = trimTrailingSeries(monthly, 'new_home_sales', { positive: true });
+                const prices = new Map(monthly.map(row => [row.date, finiteNumberOrNull(row.case_shiller)]));
+                const homePrices = trimTrailingSeries(monthly.map(row => {
+                    const prior = prices.get((Number(row.date.slice(0, 4)) - 1) + row.date.slice(4));
+                    const value = prices.get(row.date);
+                    return {...row, case_shiller_yoy: value !== null && prior > 0 ? (value / prior - 1) * 100 : null};
+                }), 'case_shiller_yoy');
+                const mortgage30 = trimTrailingSeries(weekly, 'mortgage_rate_30yr', { positive: true });
+                const mortgage15 = trimTrailingSeries(weekly, 'mortgage_rate_15yr', { positive: true });
 
                 // Housing Starts & Permits
                 Plotly.newPlot('housing-starts-chart', [
@@ -4525,8 +4484,8 @@
 
                 // Home Sales
                 Plotly.newPlot('home-sales-chart', [
-                    { x: existingSales.map(point => point.date), y: existingSales.map(point => point.value), name: 'Existing (M)', line: { color: '#1a2942', width: 2 } },
-                    { x: newSales.map(point => point.date), y: newSales.map(point => point.value / 1000), name: 'New (M)', line: { color: '#b8860b', width: 2 } }
+                    { x: existingSales.map(point => point.date), y: existingSales.map(point => point.value === null ? null : point.value / 1000000), name: 'Existing (M)', line: { color: '#1a2942', width: 2 } },
+                    { x: newSales.map(point => point.date), y: newSales.map(point => point.value === null ? null : point.value / 1000), name: 'New (M)', line: { color: '#b8860b', width: 2 } }
                 ], {
                     ...baseLayout,
                     showlegend: true,
@@ -4834,19 +4793,7 @@
                         side: 'right',
                         showgrid: false
                     },
-                    shapes: shapes,
-                    annotations: [
-                        {
-                            x: 0.01,
-                            y: -0.25,
-                            xref: 'paper',
-                            yref: 'paper',
-                            text: 'Vertical lines: PSM methodology changes (Aug 2023, Oct 2025)',
-                            showarrow: false,
-                            font: { size: 8, color: '#666' },
-                            align: 'left'
-                        }
-                    ]
+                    shapes: shapes
                 });
             } catch (e) {
                 console.error('Error loading crude production:', e);
@@ -5707,7 +5654,7 @@
                 mode: 'gauge+number',
                 value: latestIndex,
                 number: { valueformat: '.1f', suffix: '/100', font: { size: 28, color: '#1a2942' } },
-                title: { text: `${latestDate}<br><span style="font-size:10px;color:#64748b">50 = historical reference</span>`, font: { size: 12, color: '#1a2942' } },
+                title: { text: '50 = historical reference', font: { size: 11, color: '#64748b' } },
                 gauge: {
                     axis: {
                         range: [0, 100],
@@ -5728,8 +5675,8 @@
                 }
             }], {
                 ...baseLayout,
-                height: 180,
-                margin: { t: 42, r: 18, b: 18, l: 18 },
+                height: 190,
+                margin: { t: 35, r: 18, b: 18, l: 18 },
                 showlegend: false
             });
 

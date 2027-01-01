@@ -1,0 +1,17 @@
+.wd-mobile-legend { display: none; }
+@media (max-width: 600px) {
+  .wd-mobile-legend { display: block; margin: 5px 0 10px; color: #334155; }
+  details.wd-mobile-legend { border: 1px solid #d5dee9; border-radius: 7px; background: #f8fafc; }
+  .wd-mobile-legend summary { padding: 11px 9px; font: 600 12px/1.3 system-ui,sans-serif; cursor: pointer; }
+  .wd-mobile-legend-items { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding: 4px; }
+  .wd-mobile-legend-items button { font: 600 11px/1.25 system-ui,sans-serif; display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; width: 100%; padding: 6px 7px; text-align: left; color: #24364b; background: #f8fafc; border: 1px solid #d5dee9; border-radius: 6px; cursor: pointer; }
+  .wd-mobile-legend-items button span { min-width: 0; overflow-wrap: anywhere; }
+  .wd-mobile-legend-items button[aria-pressed=false] { text-decoration: line-through; color: #64748b; background: #fff; }
+  .wd-mobile-legend-items i { display: inline-block; flex: 0 0 14px; border-top: 3px solid var(--series-color); }
+  .wd-mobile-legend-items i[data-dash=dot] { border-top-style: dotted; }
+  .wd-mobile-legend-items i[data-dash=dash], .wd-mobile-legend-items i[data-dash=dashdot] { border-top-style: dashed; }
+  .wd-mobile-legend-items button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+}
+@media(max-width: 340px) {
+  .wd-mobile-legend-items button { font-size: 11px; }
+}

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brent Forward Modeling Dashboard</title>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="/static/mobile-charts.css">
+    <script src="/static/mobile-charts.js"></script>
     <style>
         :root {
             --ink: #111827;
@@ -367,25 +369,6 @@
                     <div class="table-wrap"><table id="finalPredictions"></table></div>
                 </section>
 
-                <section class="panel span-7">
-                    <h2>Total Inventory EIA WTI Fair Value</h2>
-                    <div id="totalInvEiaChart" class="chart tall"></div>
-                </section>
-                <section class="panel span-5">
-                    <h2>Total Inventory Stats</h2>
-                    <div class="table-wrap"><table id="totalInvEiaStats"></table></div>
-                    <div class="hint" style="margin-top:10px;">NTPS uses EIA WTESTUS1 minus same-ISO-week 2011-2018 average. WTI is CL=F adjusted to latest CPIAUCSL dollars.</div>
-                </section>
-                <section class="panel span-7">
-                    <h2>Total Inventory WoW Change vs WTI WoW Change</h2>
-                    <div id="totalInvEiaWowChart" class="chart tall"></div>
-                </section>
-                <section class="panel span-5">
-                    <h2>Total Inventory WoW Stats</h2>
-                    <div class="table-wrap"><table id="totalInvEiaWowStats"></table></div>
-                    <div class="hint" style="margin-top:10px;">Weekly changes are calculated from the same Friday-aligned NTPS and real WTI series used in the fair-value chart.</div>
-                </section>
-
                 <section class="panel span-12">
                     <h2>Recent 12-Week Feature Matrix</h2>
                     <div class="table-wrap"><table id="recentRows"></table></div>
@@ -405,6 +388,28 @@
                 </section>
             </div>
         </section>
+        <section id="inventory-dashboard" class="grid" aria-label="Inventory fair value" style="margin-top:14px;">
+                <section class="panel span-7">
+                    <h2>Total Inventory EIA WTI Fair Value</h2>
+                    <div id="totalInvEiaChart" class="chart tall"></div>
+                </section>
+                <section class="panel span-5">
+                    <h2>Total Inventory Stats</h2>
+                    <div class="table-wrap"><table id="totalInvEiaStats"></table></div>
+                    <div class="hint" style="margin-top:10px;">NTPS uses EIA WTESTUS1 minus same-ISO-week 2011-2018 average. WTI is CL=F adjusted to latest CPIAUCSL dollars.</div>
+                </section>
+                <section class="panel span-7">
+                    <h2>Total Inventory WoW Change vs WTI WoW Change</h2>
+                    <div id="totalInvEiaWowChart" class="chart tall"></div>
+                </section>
+                <section class="panel span-5">
+                    <h2>Total Inventory WoW Stats</h2>
+                    <div class="table-wrap"><table id="totalInvEiaWowStats"></table></div>
+                    <div class="hint" style="margin-top:10px;">Weekly changes are calculated from the same Friday-aligned NTPS and real WTI series used in the fair-value chart.</div>
+                </section>
+
+        </section>
+        <div id="inventory-status" role="status"></div>
     </main>
 
     <script>
@@ -1101,8 +1106,9 @@
                 try {
                     const res = await fetch('/api/energy/modeling/summary');
                     const summary = await res.json();
-                    if (summary.status === 'ready') return;
-                    if (summary.status === 'error') throw new Error(summary.build?.error || 'model build failed');
+                    if (summary.status === 'ready') return summary;
+                    if (summary.status === 'unavailable') return summary;
+                    if (summary.status === 'error') return summary;
                 } catch (error) {
                     if (attempt > 3) throw error;
                 }
@@ -1110,6 +1116,7 @@
                 statusEl.textContent = `Training walk-forward models on the server... ${elapsed}s (first load after a data refresh takes about a minute)`;
                 await new Promise(resolve => setTimeout(resolve, 5000));
             }
+            throw new Error('Model build timed out');
         }
 
         async function loadDashboard() {
@@ -1117,9 +1124,15 @@
             const started = Date.now();
             try {
                 const probe = await fetch('/api/energy/modeling/summary');
-                const summary = await probe.json();
-                if (summary.status !== 'ready') {
-                    await waitForModelBuild(statusEl, started);
+                let summary = await probe.json();
+                if (summary.status !== 'ready' && summary.status !== 'unavailable' && summary.status !== 'error') {
+                    summary = await waitForModelBuild(statusEl, started);
+                }
+                if (summary.status === 'unavailable' || summary.status === 'error') {
+                    statusEl.className = 'error';
+                    statusEl.textContent = 'Brent forecast unavailable: ' + (summary.reason || summary.build?.error || 'Model data unavailable');
+                    document.getElementById('asOf').textContent = 'Forecast unavailable';
+                    return;
                 }
                 statusEl.textContent = 'Loading dashboard...';
                 const res = await fetch('/api/energy/modeling');
@@ -1136,7 +1149,6 @@
                 renderImportance(data);
                 renderLagAndGroups(data);
                 renderWalkForward(data);
-                await renderTotalInvEia();
             } catch (error) {
                 statusEl.className = 'error';
                 statusEl.style.display = 'block';
@@ -1145,6 +1157,10 @@
         }
 
         loadDashboard();
+        renderTotalInvEia().catch(error => {
+            document.getElementById('inventory-dashboard').style.display = 'none';
+            document.getElementById('inventory-status').textContent = 'Inventory fair value unavailable: ' + error.message;
+        });
     </script>
 </body>
 </html>

@@ -50,6 +50,9 @@
     // A non-leap reference calendar keeps March–December aligned in every year.
     return {year: d.getUTCFullYear(), position: Math.floor((Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / 86400000) + 1};
   }
+  function latestSeasonYear(rows, weekly) {
+    return Math.max(...rows.map(row => seasonPosition(row.date, weekly)?.year).filter(Number.isFinite));
+  }
   function seasonalData(rows, weekly, currentYear, smooth = true) {
     const combined = new Map(rows.map(r => [r.date, r]));
     // References carry their actual observation dates; never relabel them as current data.
@@ -110,7 +113,6 @@
     grid.querySelectorAll('.js-plotly-plot').forEach(el => Plotly.purge(el));
     grid.replaceChildren();
     const smooth = document.getElementById('demand-view').value === 'average';
-    const currentYear = new Date().getUTCFullYear();
     ids.forEach((id, index) => {
       const series = payload.series[id];
       const feed = payload.feeds[series ? series.feed : ['tsa', 'eurocontrol', 'china', 'china'][index]] || {};
@@ -130,6 +132,7 @@
       }
       const rows = series.rows;
       const latest = rows[rows.length - 1];
+      const currentYear = latestSeasonYear(rows, weekly);
       card.append(element('div', 'demand-value', number.format(latest.value)));
       card.append(element('p', 'demand-caption', series.unit + ' · ' + series.fuel + ' activity indicator'));
       const observed = weekly ? dateLabel(latest.period_start) + ' – ' + dateLabel(latest.date) : dateLabel(latest.date);
@@ -198,5 +201,5 @@
     } finally { clearTimeout(timer); }
   };
   // Export only the pure calculation used by the small Node regression test.
-  if (typeof module !== 'undefined' && module.exports) module.exports = {sevenDayMean, seasonPosition, seasonalData, seasonalTraces};
+  if (typeof module !== 'undefined' && module.exports) module.exports = {sevenDayMean, seasonPosition, seasonalData, seasonalTraces, latestSeasonYear};
 })();
