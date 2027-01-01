@@ -118,10 +118,18 @@
     },
     "Australia": {
       "status": "error",
-      "latest_month": "2026-06-01",
-      "last_attempt_at": "2027-01-01T04:13:30.359310+00:00",
-      "last_success_at": null,
-      "message": "RuntimeError: Australian Petroleum Statistics official workbook parser still requires live attachment verification"
+      "latest_month": "2026-10-01",
+      "last_attempt_at": "2027-01-01T04:53:17.963858+00:00",
+      "last_success_at": "2027-01-01T04:53:17.963858+00:00",
+      "message": "Current data verified manually from official national sales dashboard; automated workbook unavailable (HTTP 403).",
+      "source_urls": [
+        "https://www.energy.gov.au/energy-data/australian-petroleum-statistics"
+      ],
+      "vintage": "Australian Petroleum Statistics: October 2026; official Power BI monthly national sales table manually verified 2027-01-01.",
+      "validation_note": "Official report, Sales of petroleum products (ML), calendar-year monthly table. Exact Automotive gasoline total, Aviation turbine fuel total, Diesel oil: total. All 76 native months verified. June overlap 1298.4/730.2/2848.4 ML; October 1278.2/835.8/2874.6 ML. XLSX download returned HTTP 403; automated workbook adapter remains unavailable.",
+      "source_extract_sha256": "3e71f98836fe59073159cfa37818e29cb7a12ea3e4b8d2d24fcb5a8c0ab6b6b1",
+      "last_data_change_at": "2027-01-01T04:53:17.963858+00:00",
+      "refresh_mode": "manual_official_dashboard"
     },
     "South Korea": {
       "status": "ok",
@@ -153,5 +161,5 @@
     }
   },
   "configured_at": "2026-09-12T03:52:17.741309+00:00",
-  "last_partial_run_at": "2027-01-01T04:50:08.838493+00:00"
+  "last_partial_run_at": "2027-01-01T04:53:17.963858+00:00"
 }
