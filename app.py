@@ -5,6 +5,7 @@ Reads data from CSV files (run data_fetcher.py to update data)
 
 import os
 import json
+import hashlib
 import shutil
 from datetime import datetime, timedelta
 from functools import lru_cache, wraps
@@ -60,6 +61,7 @@ MODELING_CACHE = {
     'payload': None,
 }
 MODELING_CACHE_FILE = APP_DIR / '.run' / 'energy_modeling_cache.json'
+MODELING_SNAPSHOT_FILE = BUNDLED_DATA_DIR / 'energy_modeling_snapshot.json'
 MODELING_BUILD_LOCK = threading.Lock()
 MODELING_BUILD_STATE = {
     'status': 'idle',
@@ -95,13 +97,35 @@ MODELING_INPUT_FILES = {
 }
 
 
+@lru_cache(maxsize=128)
+def _input_digest(path, mtime_ns, size):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def modeling_data_signature():
-    """Fingerprint only model inputs; unrelated reports do not retrigger training."""
-    return [['forecast_rules', 5, 0]] + [
-        [name, (DATA_DIR/name).stat().st_mtime_ns, (DATA_DIR/name).stat().st_size]
-        if (DATA_DIR/name).exists() else [name, None, None]
-        for name in sorted(MODELING_INPUT_FILES)
-    ]
+    """Content signature is portable from the GitHub builder to a Render deploy."""
+    result = [['forecast_rules', 6, 0]]
+    for name in sorted(MODELING_INPUT_FILES):
+        path = DATA_DIR / name
+        if path.exists():
+            stat = path.stat()
+            result.append([name, _input_digest(str(path), stat.st_mtime_ns, stat.st_size)])
+        else:
+            result.append([name, None])
+    return result
+
+
+def load_matching_model_snapshot(signature):
+    for path in (MODELING_SNAPSHOT_FILE, MODELING_CACHE_FILE):
+        try:
+            cached = json.loads(path.read_text(encoding='utf-8'))
+            if cached.get('signature') == signature and cached.get('payload') is not None:
+                MODELING_CACHE.update(signature=signature, built_at=time.time(), payload=cached['payload'])
+                MODELING_BUILD_STATE.update(status='ready', error=None)
+                return cached['payload']
+        except (OSError, json.JSONDecodeError):
+            continue
+    return None
 
 
 def start_modeling_build(force=False):
@@ -1170,21 +1194,10 @@ def get_energy_modeling():
         and time.time() - MODELING_CACHE['built_at'] < CACHE_TTL
     ):
         return MODELING_CACHE['payload']
-    if not refresh and MODELING_CACHE_FILE.exists():
-        try:
-            cached = json.loads(MODELING_CACHE_FILE.read_text(encoding='utf-8'))
-            if cached.get('signature') == signature and cached.get('payload') is not None:
-                MODELING_CACHE.update({
-                    'signature': signature,
-                    'built_at': time.time(),
-                    'payload': cached['payload'],
-                })
-                return Response(
-                    json.dumps(cached['payload']),
-                    mimetype='application/json',
-                )
-        except (OSError, json.JSONDecodeError):
-            pass
+    if not refresh:
+        snapshot = load_matching_model_snapshot(signature)
+        if snapshot is not None:
+            return snapshot
 
     try:
         from sklearn.base import clone
@@ -1831,18 +1844,9 @@ def get_energy_modeling_summary():
     if MODELING_CACHE['payload'] is not None and MODELING_CACHE['signature'] == signature:
         payload = MODELING_CACHE['payload']
         fresh = True
-    elif MODELING_CACHE_FILE.exists():
-        try:
-            cached = json.loads(MODELING_CACHE_FILE.read_text(encoding='utf-8'))
-            if cached.get('payload') is not None:
-                payload = cached['payload']
-                fresh = cached.get('signature') == signature
-                if fresh:
-                    MODELING_CACHE.update({'signature': signature, 'built_at': time.time(), 'payload': payload})
-        except (OSError, json.JSONDecodeError):
-            pass
-    elif MODELING_CACHE['payload'] is not None:
-        payload = MODELING_CACHE['payload']
+    else:
+        payload = load_matching_model_snapshot(signature)
+        fresh = payload is not None
 
     if not fresh and MODELING_BUILD_STATE['status'] != 'building' and (MODELING_BUILD_STATE['status'] != 'error' or MODELING_BUILD_STATE.get('signature') != signature):
         start_modeling_build()
@@ -2339,16 +2343,9 @@ def warm_modeling_cache_on_boot():
     """
     if os.environ.get('MODELING_WARM_ON_BOOT', '1').lower() in ('0', 'false', 'no'):
         return
-    try:
-        signature = modeling_data_signature()
-        if MODELING_CACHE_FILE.exists():
-            cached = json.loads(MODELING_CACHE_FILE.read_text(encoding='utf-8'))
-            if cached.get('signature') == signature and cached.get('payload') is not None:
-                MODELING_CACHE.update({'signature': signature, 'built_at': time.time(), 'payload': cached['payload']})
-                MODELING_BUILD_STATE.update({'status': 'ready'})
-                return
-    except (OSError, json.JSONDecodeError):
-        pass
+    signature = modeling_data_signature()
+    if load_matching_model_snapshot(signature) is not None:
+        return
     start_modeling_build()
 
 

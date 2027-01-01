@@ -47,6 +47,14 @@ jobs:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python data_fetcher.py
 
+      - name: Precompute validated Brent model snapshot
+        continue-on-error: true
+        env:
+          MODELING_WARM_ON_BOOT: "0"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python scripts/prebuild_brent_model.py
+
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
