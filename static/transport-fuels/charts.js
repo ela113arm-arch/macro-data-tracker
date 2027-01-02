@@ -41,7 +41,7 @@
       const heading = document.createElement('h3'); heading.textContent = c.country;
       const latest = c.rows[c.rows.length - 1];
       const subtitle = document.createElement('p'); subtitle.className = 'fuel-latest';
-      subtitle.textContent = `${month(latest.date)} · ${yoy ? signed(latest.net_yoy_mbd) + ' M b/d YoY' : products.reduce((sum,p) => sum + latest[p.key+'_mbd'], 0).toFixed(3) + ' M b/d combined'}`;
+      subtitle.textContent = `${month(latest.date)} · ${yoy ? (Number.isFinite(latest.net_yoy_mbd) ? signed(latest.net_yoy_mbd) + ' M b/d YoY' : 'Combined YoY unavailable') : products.reduce((sum,p) => sum + latest[p.key+'_mbd'], 0).toFixed(3) + ' M b/d combined'}`;
       const freshness = document.createElement('p'); freshness.className = 'fuel-freshness';
       const check = refreshStatus?.countries?.[c.country];
       const checkedAt = check?.last_success_at ? verifiedDate(check.last_success_at) : null;
@@ -68,11 +68,22 @@
       for (const text of [c.vintage, c.measure + ': ' + c.product_mapping, c.conversion_note, c.caveat]) {
         const p = document.createElement('p'); p.textContent = text; details.append(p);
       }
-      card.append(heading, subtitle, freshness, plot, details); grid.append(card);
+      card.append(heading, subtitle, freshness);
+      if (c.data_quality_note) {
+        const note = document.createElement('p'); note.className = 'fuel-warning fuel-note';
+        note.textContent = c.data_quality_note + ' ';
+        if (c.data_quality_source_url) {
+          const source = document.createElement('a'); source.textContent = 'KEEI comparison';
+          source.href = c.data_quality_source_url; source.target = '_blank'; source.rel = 'noopener noreferrer';
+          note.append(source);
+        }
+        card.append(note);
+      }
+      card.append(plot, details); grid.append(card);
       const traces = products.map(p => ({type:'bar', name:p.label, x:c.rows.map(r=>r.date), y:c.rows.map(r=>r[p.key+(yoy?'_yoy_mbd':'_mbd')]), marker:{color:p.color}, hovertemplate:'%{x|%b %Y}<br>%{y:.3f} M b/d<extra>%{fullData.name}</extra>'}));
-      if (yoy) traces.push({type:'scatter', mode:'lines', name:'Net', x:c.rows.map(r=>r.date), y:c.rows.map(r=>r.net_yoy_mbd), line:{color:'#111827',width:2}, hovertemplate:'%{x|%b %Y}<br>%{y:.3f} M b/d<extra>Net</extra>'});
+      if (yoy) traces.push({type:'scatter', mode:'lines', name:'Net', connectgaps:false, x:c.rows.map(r=>r.date), y:c.rows.map(r=>r.net_yoy_mbd), line:{color:'#111827',width:2}, hovertemplate:'%{x|%b %Y}<br>%{y:.3f} M b/d<extra>Net</extra>'});
       const limit = scaleSelect.checked ? common : extent(c.rows,yoy);
-      Plotly.newPlot(plot, traces, {barmode:'relative', autosize:true, margin:{l:55,r:10,t:12,b:75}, font:{family:'Segoe UI, sans-serif',size:12,color:'#4b5563'}, paper_bgcolor:'white',plot_bgcolor:'white', hovermode:'x unified', legend:{orientation:'h',y:-0.23,x:0,font:{size:12}}, xaxis:{type:'date',range:['2021-06-15',chartEnd],dtick:'M12',tick0:'2022-01-01',tickformat:'%Y',showgrid:false}, yaxis:{title:{text:'M b/d',font:{size:12}},range:yoy?[-limit,limit]:[0,limit],zerolinecolor:'#9ca3af',gridcolor:'#eef0f3'}, dragmode:false}, {responsive:true,displayModeBar:false});
+      Plotly.newPlot(plot, traces, {barmode:'relative', autosize:true, margin:{l:55,r:10,t:12,b:75}, font:{family:'Segoe UI, sans-serif',size:12,color:'#4b5563'}, paper_bgcolor:'white',plot_bgcolor:'white', hovermode:'x unified', legend:{orientation:'h',y:-0.23,x:0,font:{size:12}}, xaxis:{type:'date',range:['2021-06-15',chartEnd],dtick:'M12',tick0:'2022-01-01',tickformat:'%Y',showgrid:false}, yaxis:{title:{text:'M b/d',font:{size:12}},range:yoy?[-limit,limit]:[0,limit],zerolinecolor:'#9ca3af',gridcolor:'#eef0f3'}, shapes:c.data_quality_note ? [{type:'line',xref:'x',yref:'paper',x0:'2026-01-01',x1:'2026-01-01',y0:0,y1:1,line:{color:'#92400e',dash:'dot',width:1}}] : [], dragmode:false}, {responsive:true,displayModeBar:false});
     }
     status.textContent = '';
   }

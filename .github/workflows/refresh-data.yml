@@ -41,6 +41,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_eia_safe.py
           python -m unittest discover -s tests -p test_eia_transport_fallback.py
+          python -m unittest discover -s tests -p test_transport_korea_break.py
 
       - name: Fetch macro, energy, EV, and upstream activity data
         env:

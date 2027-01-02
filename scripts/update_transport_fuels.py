@@ -20,6 +20,17 @@ PRODUCTS = ('gasoline', 'jet_fuel', 'diesel')
 FACTORS = dict(zip(PRODUCTS, (8.50, 7.77, 7.23)))
 START = '2020-07-01'
 CHART_START = '2021-07-01'
+# KNOC aviation levels from January 2026 match KEEI domestic final
+# consumption, while the preceding KNOC series does not. Preserve raw
+# levels but do not subtract across the observed scope discontinuity.
+KOREA_AVIATION_BREAK = '2026-01-01'
+KOREA_AVIATION_NOTE = (
+    'KNOC aviation-fuel series has an observed scope break in Jan 2026. '
+    'Jan–Oct 2026 matches KEEI domestic aviation consumption; earlier '
+    'KNOC levels do not. Cross-break aviation and combined YoY changes '
+    'are unavailable; reported levels are retained. Gasoline and diesel are unaffected.'
+)
+KOREA_AVIATION_SOURCE = 'https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2604&seq=1#page=79'
 OFFICIAL_DOMAINS = {
     'United States': ('eia.gov',), 'India': ('ppac.gov.in',),
     'Brazil': ('gov.br',), 'Japan': ('meti.go.jp', 'e-stat.go.jp'),
@@ -44,7 +55,7 @@ def convert(value, unit, product, period):
     return value * multipliers[unit] / days / 1_000_000
 
 
-def validated_rows(path, unit, today):
+def validated_rows(path, unit, today, country=None):
     with path.open(newline='', encoding='utf-8-sig') as handle:
         native = list(csv.DictReader(handle))
     if not native:
@@ -83,6 +94,9 @@ def validated_rows(path, unit, today):
         row['net_yoy_mbd'] = sum(row[p + '_yoy_mbd'] for p in PRODUCTS)
         if not math.isfinite(row['net_yoy_mbd']):
             raise ValueError(f'Non-finite net YoY value for {row["date"]}')
+        if country == 'South Korea' and prior['date'] < KOREA_AVIATION_BREAK <= row['date']:
+            row['jet_fuel_yoy_mbd'] = None
+            row['net_yoy_mbd'] = None
         output.append(row)
     if not output:
         raise ValueError('Need at least 13 months of history')
@@ -148,7 +162,7 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
             source_path = (manifest_path.parent / item['csv']).resolve()
             source_bytes = source_path.read_bytes()
             unit = next(r['native_unit'] for r in master if r['country'] == name)
-            rows = validated_rows(source_path, unit, now.date())
+            rows = validated_rows(source_path, unit, now.date(), country=name)
             if rows[-1]['date'] < c['rows'][-1]['date']:
                 raise ValueError(f'Source extract ends {rows[-1]["date"]}; would truncate existing history through {c["rows"][-1]["date"]}')
             # A gross unit mismatch must not silently replace the chart history.
@@ -167,6 +181,11 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
             metadata = {k: v for k, v in c.items() if k != 'rows'}
             metadata['vintage'] = item['vintage']
             metadata['source_url'] = urls[0]
+            if name == 'South Korea':
+                if KOREA_AVIATION_NOTE not in metadata['caveat']:
+                    metadata['caveat'] += ' ' + KOREA_AVIATION_NOTE
+                metadata['data_quality_note'] = KOREA_AVIATION_NOTE
+                metadata['data_quality_source_url'] = KOREA_AVIATION_SOURCE
             # Preserve product definitions and point source links at the verified download.
             new_master = [{**metadata, 'native_unit': unit, **r} for r in rows]
             # Prepare all values before mutating in-memory country/master rows.
@@ -177,11 +196,14 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
             source_temp.write_bytes(source_bytes)
             source_temp.replace(source_target)
             master = [r for r in master if r['country'] != name] + new_master
-            c.update(vintage=item['vintage'], source_url=urls[0], rows=chart_rows)
+            c.update(metadata, rows=chart_rows)
             state.update(status='ok', message='Validated official source; new months and revisions checked.',
                          last_success_at=timestamp, latest_month=rows[-1]['date'],
                          source_urls=urls, vintage=item['vintage'], validation_note=item['validation_note'],
                          source_extract_sha256=hashlib.sha256(source_bytes).hexdigest())
+            if name == 'South Korea':
+                state['data_quality_note'] = KOREA_AVIATION_NOTE
+                state['data_quality_source_url'] = KOREA_AVIATION_SOURCE
             if changed:
                 state['last_data_change_at'] = timestamp
         except (ValueError, KeyError, OSError, TypeError, csv.Error) as exc:
@@ -200,7 +222,7 @@ def apply_manifest(manifest_path, root=ROOT, now=None, partial=False):
     for row in catalog:
         country = next(c for c in data if c['country'] == row['country'])
         last = country['rows'][-1]
-        row.update(latest_month=last['date'][:7], standardized_period='2021-07 to ' + last['date'][:7], vintage=country['vintage'], source_url=country['source_url'])
+        row.update(latest_month=last['date'][:7], standardized_period='2021-07 to ' + last['date'][:7], vintage=country['vintage'], source_url=country['source_url'], caveat=country['caveat'])
         for key in ('gasoline_yoy_mbd', 'jet_fuel_yoy_mbd', 'diesel_yoy_mbd', 'net_yoy_mbd'):
             row[key] = last[key]
     write_csv(directory / 'standardized_chart_catalog.csv', catalog, catalog_fields)

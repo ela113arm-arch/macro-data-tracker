@@ -5243,7 +5243,7 @@
     "vintage": "KNOC Petronet KDCQ0200 retrieved 2027-01-01; data through 2026-11.",
     "product_mapping": "Gasoline; aviation fuel; diesel (official KNOC product categories).",
     "conversion_note": "thousand bbl ÷ days in month ÷ 1,000.",
-    "caveat": "Live statistical system values may be revised.",
+    "caveat": "Live statistical system values may be revised. KNOC aviation-fuel series has an observed scope break in Jan 2026. Jan–Oct 2026 matches KEEI domestic aviation consumption; earlier KNOC levels do not. Cross-break aviation and combined YoY changes are unavailable; reported levels are retained. Gasoline and diesel are unaffected.",
     "rows": [
       {
         "date": "2021-07-01",
@@ -5791,9 +5791,9 @@
         "jet_fuel_mbd": 0.0167741935483871,
         "diesel_mbd": 0.38987096774193547,
         "gasoline_yoy_mbd": 0.04841935483870971,
-        "jet_fuel_yoy_mbd": -0.09454838709677418,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": 0.05877419354838709,
-        "net_yoy_mbd": 0.012645161290322615
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-02-01",
@@ -5801,9 +5801,9 @@
         "jet_fuel_mbd": 0.023571428571428573,
         "diesel_mbd": 0.3523928571428572,
         "gasoline_yoy_mbd": 0.015250000000000041,
-        "jet_fuel_yoy_mbd": -0.08299999999999999,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.026964285714285663,
-        "net_yoy_mbd": -0.09471428571428561
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-03-01",
@@ -5811,9 +5811,9 @@
         "jet_fuel_mbd": 0.02561290322580645,
         "diesel_mbd": 0.3970967741935484,
         "gasoline_yoy_mbd": -0.011419354838709705,
-        "jet_fuel_yoy_mbd": -0.08019354838709677,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.02635483870967742,
-        "net_yoy_mbd": -0.1179677419354839
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-04-01",
@@ -5821,9 +5821,9 @@
         "jet_fuel_mbd": 0.015166666666666667,
         "diesel_mbd": 0.3259,
         "gasoline_yoy_mbd": -0.04523333333333332,
-        "jet_fuel_yoy_mbd": -0.09303333333333334,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.1308333333333333,
-        "net_yoy_mbd": -0.26909999999999995
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-05-01",
@@ -5831,9 +5831,9 @@
         "jet_fuel_mbd": 0.0074516129032258065,
         "diesel_mbd": 0.325741935483871,
         "gasoline_yoy_mbd": 0.014967741935483891,
-        "jet_fuel_yoy_mbd": -0.09661290322580644,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.02554838709677415,
-        "net_yoy_mbd": -0.1071935483870967
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-06-01",
@@ -5841,9 +5841,9 @@
         "jet_fuel_mbd": 0.018433333333333333,
         "diesel_mbd": 0.38253333333333334,
         "gasoline_yoy_mbd": -0.0030333333333333323,
-        "jet_fuel_yoy_mbd": -0.08996666666666667,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.03613333333333335,
-        "net_yoy_mbd": -0.12913333333333335
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-07-01",
@@ -5851,9 +5851,9 @@
         "jet_fuel_mbd": 0.020516129032258065,
         "diesel_mbd": 0.41032258064516125,
         "gasoline_yoy_mbd": 0.0001290322580644876,
-        "jet_fuel_yoy_mbd": -0.08970967741935484,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.010548387096774192,
-        "net_yoy_mbd": -0.10012903225806455
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-08-01",
@@ -5861,9 +5861,9 @@
         "jet_fuel_mbd": 0.021870967741935483,
         "diesel_mbd": 0.2847096774193548,
         "gasoline_yoy_mbd": -0.013193548387096743,
-        "jet_fuel_yoy_mbd": -0.0923225806451613,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.09722580645161294,
-        "net_yoy_mbd": -0.20274193548387098
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-09-01",
@@ -5871,9 +5871,9 @@
         "jet_fuel_mbd": 0.0142,
         "diesel_mbd": 0.38656666666666667,
         "gasoline_yoy_mbd": 0.005766666666666698,
-        "jet_fuel_yoy_mbd": -0.09856666666666666,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.05046666666666666,
-        "net_yoy_mbd": -0.14326666666666663
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-10-01",
@@ -5881,9 +5881,9 @@
         "jet_fuel_mbd": 0.019451612903225807,
         "diesel_mbd": 0.35906451612903223,
         "gasoline_yoy_mbd": -0.023967741935483844,
-        "jet_fuel_yoy_mbd": -0.09209677419354839,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": -0.04803225806451611,
-        "net_yoy_mbd": -0.16409677419354834
+        "net_yoy_mbd": null
       },
       {
         "date": "2026-11-01",
@@ -5891,11 +5891,13 @@
         "jet_fuel_mbd": 0.008933333333333335,
         "diesel_mbd": 0.3600333333333333,
         "gasoline_yoy_mbd": 0.01999999999999999,
-        "jet_fuel_yoy_mbd": -0.10113333333333334,
+        "jet_fuel_yoy_mbd": null,
         "diesel_yoy_mbd": 0.012366666666666637,
-        "net_yoy_mbd": -0.06876666666666671
+        "net_yoy_mbd": null
       }
-    ]
+    ],
+    "data_quality_note": "KNOC aviation-fuel series has an observed scope break in Jan 2026. Jan–Oct 2026 matches KEEI domestic aviation consumption; earlier KNOC levels do not. Cross-break aviation and combined YoY changes are unavailable; reported levels are retained. Gasoline and diesel are unaffected.",
+    "data_quality_source_url": "https://kesis.keei.re.kr/boardDownload.es?bid=0013&list_no=2604&seq=1#page=79"
   },
   {
     "country": "Canada",
